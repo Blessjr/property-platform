@@ -1,0 +1,5 @@
+<span class="rounded-full px-2 py-0.5 text-xs font-medium
+  {% if listing.status == 'PUBLISHED' %}bg-emerald-100 text-emerald-800
+  {% elif listing.status == 'PENDING_REVIEW' %}bg-amber-100 text-amber-800
+  {% elif listing.status == 'REJECTED' %}bg-red-100 text-red-800
+  {% else %}bg-slate-100 text-slate-700{% endif %}">{{ listing.get_status_display }}</span>

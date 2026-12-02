@@ -1,0 +1,43 @@
+{% extends "layouts/public.html" %}
+{% load i18n %}
+{% block title %}{% trans "Contact us" %} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% blocktrans with site=SITE_NAME %}Contact the {{ site }} team with a question or support request. We're a UAE &amp; Dubai property platform.{% endblocktrans %}{% endblock %}
+{% block content %}
+<div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[0.8fr_1.2fr]">
+  <section class="rounded-3xl bg-gradient-to-br from-brand-950 to-brand-700 p-7 text-white shadow-lift sm:p-9">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-gold-200">{% trans "We're here to help" %}</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight">{% trans "Contact us" %}</h1>
+    <p class="mt-4 text-sm leading-6 text-emerald-50">{% blocktrans with site=SITE_NAME %}Send a question to the {{ site }} team. We will follow up using the email address you provide.{% endblocktrans %}</p>
+
+    <div class="mt-6 flex flex-wrap gap-2 text-xs">
+      <span class="rounded-full border border-white/20 bg-white/10 px-3 py-1">{% trans "Dubai, UAE" %}</span>
+      <span class="rounded-full border border-white/20 bg-white/10 px-3 py-1">+971</span>
+      <span class="rounded-full border border-white/20 bg-white/10 px-3 py-1">AED</span>
+    </div>
+
+    {% if SITE_CONTACT_EMAIL or SITE_CONTACT_PHONE or SITE_CONTACT_ADDRESS or SITE_CONTACT_LINKS %}
+    <div class="mt-8 space-y-3 border-t border-white/20 pt-5 text-sm text-emerald-50">
+      <h2 class="font-semibold text-white">{% trans "Reach us directly" %}</h2>
+      {% if SITE_CONTACT_EMAIL %}<p>{% trans "Email" %}: <a class="underline hover:text-white" href="mailto:{{ SITE_CONTACT_EMAIL }}">{{ SITE_CONTACT_EMAIL }}</a></p>{% endif %}
+      {% if SITE_CONTACT_PHONE %}<p>{% trans "Phone" %}: <a class="underline hover:text-white" href="tel:{{ SITE_CONTACT_PHONE }}">{{ SITE_CONTACT_PHONE }}</a></p>{% endif %}
+      {% if SITE_CONTACT_ADDRESS %}<p>{% trans "Address" %}: {{ SITE_CONTACT_ADDRESS }}</p>{% endif %}
+      {% for label, url in SITE_CONTACT_LINKS %}<p><a class="underline hover:text-white" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a></p>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="mt-8 border-t border-white/20 pt-5">
+      <p class="text-sm font-semibold">{% trans "Need help with a listing?" %}</p>
+      <p class="mt-1 text-sm leading-6 text-emerald-100">{% trans "Use the contact options on that property page so your message reaches the right publisher." %}</p>
+    </div>
+  </section>
+
+  <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <h2 class="text-xl font-bold text-slate-900">{% trans "Send a message" %}</h2>
+    <p class="mt-2 text-sm text-slate-600">{% trans "Please do not include passwords, payment details or identity documents." %}</p>
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {% include "components/form.html" %}
+      <button class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 sm:w-auto">{% trans "Send message" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

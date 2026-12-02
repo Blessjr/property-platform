@@ -1,0 +1,14 @@
+{
+  "name": "property-platform-frontend",
+  "private": true,
+  "scripts": {
+    "css:dev": "tailwindcss -i ./static/src/input.css -o ./static/css/output.css --watch",
+    "css:build": "tailwindcss -i ./static/src/input.css -o ./static/css/output.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  }
+}

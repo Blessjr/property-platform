@@ -1,0 +1,45 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n %}
+{% block content %}
+<!-- Hero -->
+<section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-6 text-white shadow-lift sm:p-7">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200"><span aria-hidden="true">🇦🇪</span> {% trans "Your property journey" %} · {% trans "Dubai · UAE" %}</p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Find your next home" %}</h2>
+      <p class="mt-1 max-w-xl text-sm leading-6 text-emerald-100">{% trans "Keep track of saved homes, conversations, viewings and applications. Prices in AED." %}</p>
+    </div>
+    <a href="{% url 'listings:list' %}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition hover:bg-gold-50">{% trans "Browse properties" %}</a>
+  </div>
+</section>
+
+<!-- KPIs -->
+<div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <a href="{% url 'listings:favorites' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ saved_count }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Saved properties" %}</p></a>
+  <a href="{% url 'messaging:inbox' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ conversation_count }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Conversations" %} {% include "components/badge.html" with count=unread_messages %}</p></a>
+  <a href="{% url 'appointments:mine' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ open_visits }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Open visit requests" %}</p></a>
+  <a href="{% url 'applications:mine' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ open_applications }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Active applications" %}</p></a>
+</div>
+
+{% if next_visit %}
+<div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
+  <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800">{% trans "Next visit" %}</p>
+  <p class="mt-1 font-semibold text-slate-900"><a class="underline" href="{{ next_visit.listing.get_absolute_url }}">{{ next_visit.listing.title }}</a></p>
+  <p class="mt-1 text-sm text-slate-700">{{ next_visit.scheduled_for|date:"l d F Y, H:i" }}</p>
+  <p class="text-xs text-slate-600">{{ next_visit.listing.address }} {{ next_visit.listing.city }}</p>
+</div>
+{% endif %}
+
+<!-- Recent activity -->
+<div class="mb-3 flex items-center justify-between">
+  <h2 class="text-base font-semibold text-slate-900">{% trans "Recent activity" %}</h2>
+  <a href="{% url 'notifications:list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">{% trans "All notifications" %}</a>
+</div>
+<div class="space-y-2">
+  {% for n in recent_notifications %}
+    <a href="{% url 'notifications:open' n.pk %}" class="block rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm transition hover:border-emerald-300 hover:shadow-md {% if not n.is_read %}border-l-4 border-l-emerald-500{% endif %}">
+      <div class="flex items-start justify-between gap-3"><p class="font-medium text-slate-900">{{ n.title }}</p><time class="shrink-0 text-xs text-slate-400">{{ n.created_at|date:"d M, H:i" }}</time></div>
+      <p class="mt-1 text-slate-500">{{ n.body|truncatechars:120 }}</p></a>
+  {% empty %}<p class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{% trans "Your latest updates will appear here." %}</p>{% endfor %}
+</div>
+{% endblock %}

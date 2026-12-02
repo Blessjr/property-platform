@@ -1,0 +1,371 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   PropertyHub design system â€” professional UAE / Dubai presentation.
+   Brand: Emirates Navy + Dubai Gold. WCAG 2.1 AA aware. Fully responsive.
+   --------------------------------------------------------------------------- */
+:root {
+  --brand-50: #eef4fb;
+  --brand-100: #dce8f7;
+  --brand-200: #bcd3ef;
+  --brand-300: #8fb5e3;
+  --brand-400: #5b8fd4;
+  --brand-500: #3572c4;
+  --brand-600: #2a5fb3;
+  --brand-700: #214f9a;
+  --brand-800: #1c3f7d;
+  --brand-900: #18345f;
+  --brand-950: #0c1c36;
+
+  --gold-50: #fdf8ec;
+  --gold-100: #faefcf;
+  --gold-200: #f4dfa4;
+  --gold-300: #eccb6e;
+  --gold-400: #e3b94a;
+  --gold-500: #d4af37;
+  --gold-600: #bd9a2f;
+  --gold-700: #9c7d24;
+  --gold-800: #7f651f;
+  --gold-900: #68531e;
+  --gold-950: #3a2e0f;
+
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--brand-600);
+  --radius-card: 1rem;
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-wrap: anywhere;
+    background-color: #f7f9fc;
+    color: #0f172a;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgb(33 79 154 / 6%), transparent 34rem),
+      radial-gradient(ellipse at 95% 8%, rgb(212 175 55 / 6%), transparent 30rem),
+      radial-gradient(ellipse at 55% 100%, rgb(33 79 154 / 4%), transparent 38rem);
+  }
+
+  /* Comfortable tap targets on touch devices */
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea,
+  a[href] {
+    touch-action: manipulation;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Visible keyboard focus (WCAG 2.4.7), suppressed for mouse users */
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* RTL (Arabic) â€” flip directional glyphs, keep layout mirrored */
+  html[dir="rtl"] body {
+    text-align: right;
+  }
+
+  html[dir="rtl"] {
+    direction: rtl;
+  }
+
+  /* Arabic doesn't benefit from uppercase or wide tracking */
+  html[dir="rtl"] .uppercase,
+  html[dir="rtl"] .tracking-wide,
+  html[dir="rtl"] .tracking-wider,
+  html[dir="rtl"] [class*="tracking-"] {
+    letter-spacing: normal !important;
+    text-transform: none !important;
+  }
+
+  /* Password reveal toggle sits on the inline-end side in RTL */
+  html[dir="rtl"] [data-password-toggle] {
+    right: auto;
+    left: 0;
+  }
+
+  html[dir="rtl"] .ltr-safe,
+  html[dir="rtl"] input[type="email"],
+  html[dir="rtl"] input[type="tel"],
+  html[dir="rtl"] input[type="url"],
+  html[dir="rtl"] input[type="number"],
+  html[dir="rtl"] code,
+  html[dir="rtl"] pre {
+    direction: ltr;
+    text-align: left;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .glass-surface {
+    border: 1px solid rgb(255 255 255 / 70%);
+    background-color: rgb(255 255 255 / 78%);
+    box-shadow: 0 12px 36px rgb(15 23 42 / 7%);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Professional buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2;
+  }
+
+  .btn-gold {
+    @apply btn bg-gold-500 text-brand-950 hover:bg-gold-400;
+  }
+
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700;
+  }
+
+  /* Card surface */
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+  }
+
+  /* Section eyebrow used across the marketing pages */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-gold-700;
+  }
+
+  /* "AED" currency chip */
+  .currency-chip {
+    @apply inline-flex items-center rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-800;
+  }
+
+  .property-map {
+    height: 28rem;
+    width: 100%;
+    border-radius: 1rem;
+    background: #e2e8f0;
+  }
+
+  .property-map__price-wrap {
+    border: 0;
+    background: transparent;
+  }
+
+  .property-map__price-marker {
+    display: block;
+    width: max-content;
+    max-width: 10rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid #d4af37;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgb(15 23 42 / 20%);
+    color: #1c3f7d;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Skip link for keyboard users */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-800 focus:px-4 focus:py-2 focus:text-white focus:shadow-lg;
+  }
+}
+
+.bg-white {
+  background-color: rgb(255 255 255 / 88%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Responsive tables on small screens */
+@media (max-width: 767px) {
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media print {
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ----------------------------- dashboard shells ----------------------------- */
+.dashboard-shell--client {
+  --dashboard-accent: #1d4ed8;
+  --dashboard-strong: #1e40af;
+  --dashboard-deep: #18345f;
+  --dashboard-soft: #eef4fb;
+  --dashboard-tint: #dce8f7;
+  --dashboard-border: #bcd3ef;
+  --dashboard-gradient-start: #1c3f7d;
+  --dashboard-gradient-end: #2a5fb3;
+  --dashboard-on-accent: #dce8f7;
+}
+
+.dashboard-shell--owner {
+  --dashboard-accent: #047857;
+  --dashboard-strong: #7f651f;
+  --dashboard-deep: #68531e;
+  --dashboard-soft: #fdf8ec;
+  --dashboard-tint: #faefcf;
+  --dashboard-border: #f4dfa4;
+  --dashboard-gradient-start: #7f651f;
+  --dashboard-gradient-end: #bd9a2f;
+  --dashboard-on-accent: #fdf8ec;
+}
+
+.dashboard-shell--website-admin {
+  --dashboard-accent: #214f9a;
+  --dashboard-strong: #1e40af;
+  --dashboard-deep: #18345f;
+  --dashboard-soft: #eef4fb;
+  --dashboard-tint: #dce8f7;
+  --dashboard-border: #bcd3ef;
+  --dashboard-gradient-start: #18345f;
+  --dashboard-gradient-end: #214f9a;
+  --dashboard-on-accent: #dce8f7;
+}
+
+.dashboard-shell--superadmin {
+  --dashboard-accent: #9c7d24;
+  --dashboard-strong: #7f651f;
+  --dashboard-deep: #68531e;
+  --dashboard-soft: #fdf8ec;
+  --dashboard-tint: #faefcf;
+  --dashboard-border: #f4dfa4;
+  --dashboard-gradient-start: #18345f;
+  --dashboard-gradient-end: #9c7d24;
+  --dashboard-on-accent: #faefcf;
+}
+
+.dashboard-shell .dashboard-role-panel {
+  background-image: linear-gradient(135deg, var(--dashboard-gradient-start), var(--dashboard-gradient-end));
+}
+
+.dashboard-shell a[aria-current="page"] {
+  background-color: var(--dashboard-soft);
+  color: var(--dashboard-strong);
+}
+
+.dashboard-shell .bg-emerald-600,
+.dashboard-shell .bg-emerald-700 {
+  background-color: var(--dashboard-accent);
+}
+
+.dashboard-shell .bg-emerald-800 {
+  background-color: var(--dashboard-strong);
+}
+
+.dashboard-shell .bg-emerald-50 {
+  background-color: var(--dashboard-soft);
+}
+
+.dashboard-shell .bg-emerald-100 {
+  background-color: var(--dashboard-tint);
+}
+
+.dashboard-shell .text-emerald-700 {
+  color: var(--dashboard-accent);
+}
+
+.dashboard-shell .text-emerald-800 {
+  color: var(--dashboard-strong);
+}
+
+.dashboard-shell .text-emerald-50,
+.dashboard-shell .text-emerald-100,
+.dashboard-shell .text-emerald-200 {
+  color: var(--dashboard-on-accent);
+}
+
+.dashboard-shell .border-emerald-200,
+.dashboard-shell .border-emerald-300 {
+  border-color: var(--dashboard-border);
+}
+
+.dashboard-shell .ring-emerald-200,
+.dashboard-shell .ring-emerald-300 {
+  --tw-ring-color: var(--dashboard-border);
+}
+
+.dashboard-shell .from-emerald-800,
+.dashboard-shell .from-emerald-950 {
+  --tw-gradient-from: var(--dashboard-gradient-start) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position);
+}
+
+.dashboard-shell .to-teal-700 {
+  --tw-gradient-to: var(--dashboard-gradient-end) var(--tw-gradient-to-position);
+}
+
+.dashboard-shell .hover\:bg-emerald-800:hover {
+  background-color: var(--dashboard-strong);
+}
+
+.dashboard-shell .hover\:bg-emerald-700:hover {
+  background-color: var(--dashboard-strong);
+}
+
+.dashboard-shell .hover\:text-emerald-700:hover,
+.dashboard-shell .hover\:text-emerald-800:hover {
+  color: var(--dashboard-strong);
+}

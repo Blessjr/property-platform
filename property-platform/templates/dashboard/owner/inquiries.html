@@ -1,0 +1,12 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="space-y-3">
+  {% for i in inquiries %}
+    <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <p class="text-sm text-slate-500">{{ i.created_at|date:"d M Y H:i" }} · {{ i.get_channel_display }} · <a class="underline" href="{{ i.listing.get_absolute_url }}">{{ i.listing.title }}</a></p>
+      <p class="font-medium">{{ i.name }} — {{ i.contact }}</p>
+      <p class="mt-1 whitespace-pre-line text-sm">{{ i.message }}</p>
+    </div>
+  {% empty %}<p class="text-slate-500">No inquiries yet.</p>{% endfor %}
+</div>
+{% endblock %}

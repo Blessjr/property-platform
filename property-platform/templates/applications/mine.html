@@ -1,0 +1,26 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<p class="mb-4 text-sm text-slate-600">Apply to rent or make an offer from any property page. Never share ID numbers or bank details in an application.</p>
+<div class="space-y-3">
+  {% for a in applications %}
+  <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">{{ a.kind_label }}</p>
+        <a class="font-medium hover:underline" href="{{ a.listing.get_absolute_url }}">{{ a.listing.title }}</a>
+        {% if a.amount %}<p class="text-sm text-slate-600">{{ a.amount|money:a.listing.currency }}</p>{% endif %}
+      </div>
+      {% include "components/status_pill.html" with status=a.status label=a.get_status_display %}
+    </div>
+    <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ a.message }}</p>
+    {% if a.owner_note %}<p class="mt-1 text-sm text-slate-800">Owner: {{ a.owner_note }}</p>{% endif %}
+    {% if a.status == 'SUBMITTED' or a.status == 'UNDER_REVIEW' %}
+      <form method="post" action="{% url 'applications:act' a.pk %}" class="mt-2">{% csrf_token %}
+        <button name="action" value="withdraw" class="rounded border px-3 py-1 text-sm text-red-700 hover:bg-red-50">Withdraw</button>
+      </form>
+    {% endif %}
+  </div>
+  {% empty %}<p class="text-slate-500">No applications yet.</p>{% endfor %}
+</div>
+{% endblock %}

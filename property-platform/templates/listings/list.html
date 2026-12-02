@@ -1,0 +1,227 @@
+{% extends "layouts/public.html" %}
+{% load static formatting i18n %}
+{% block title %}{% trans "Find your place" %} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% trans "Search homes, apartments, villas, land, cars, car spare parts and commercial properties for sale or rent across Dubai and the United Arab Emirates. Prices in AED." %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'leaflet.css' %}">{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 px-5 py-10 text-white shadow-lift sm:px-8 sm:py-14 lg:px-14">
+  <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold-500/15 blur-3xl" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-5xl">
+    <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-gold-200">
+      <span aria-hidden="true">🇦🇪</span> {% trans "Dubai · United Arab Emirates" %} · {% trans "Prices in AED" %}
+    </span>
+    <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-emerald-200">{% trans "A better way to find your place" %}</p>
+    <h1 class="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Find a place that feels like yours.</h1>
+    <p class="mt-4 max-w-2xl text-base leading-7 text-emerald-50 sm:text-lg">{% trans "Search trusted local listings across Dubai, compare prices in AED and find the right property for your next move." %}</p>
+
+    <form method="get" class="mt-8 rounded-2xl bg-white p-3 text-slate-800 shadow-xl sm:p-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {% include "components/form_field.html" with field=filter_form.q wrapper_class="" %}
+        {% include "components/form_field.html" with field=filter_form.city wrapper_class="" %}
+        {% include "components/form_field.html" with field=filter_form.country wrapper_class="" %}
+        {% include "components/form_field.html" with field=filter_form.type wrapper_class="" %}
+        {% include "components/form_field.html" with field=filter_form.category wrapper_class="" %}
+      </div>
+      <details class="mt-3 border-t border-slate-100 pt-3">
+        <summary class="cursor-pointer text-sm font-medium text-slate-600 hover:text-emerald-700">{% trans "More filters" %}</summary>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {% include "components/form_field.html" with field=filter_form.min_price wrapper_class="" %}
+          {% include "components/form_field.html" with field=filter_form.max_price wrapper_class="" %}
+          {% include "components/form_field.html" with field=filter_form.min_bedrooms wrapper_class="" %}
+          {% include "components/form_field.html" with field=filter_form.sort wrapper_class="" %}
+        </div>
+      </details>
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-xs text-slate-500">{% trans "Search by keyword, country, city, neighborhood or address. Your device location is never required." %}</p>
+        <button class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">{% trans "Search properties" %}</button>
+      </div>
+    </form>
+
+    <form id="ai-search-form" data-url="{% url 'assistant:search' %}" class="mt-4 flex flex-col gap-2 sm:flex-row">
+      <label for="ai-query" class="sr-only">{% trans "Describe the property you are looking for" %}</label>
+      <input id="ai-query" type="text" maxlength="300" autocomplete="off"
+             placeholder="{% trans 'Or describe it: “2 bedroom apartment to rent in Dubai Marina under 150k”' %}"
+             class="min-w-0 flex-1 rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-emerald-100 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/60">
+      <button class="rounded-xl border border-white/40 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">{% trans "Search with assistant" %}</button>
+    </form>
+    <p id="ai-status" role="status" aria-live="polite" class="mt-2 min-h-5 text-xs text-emerald-100"></p>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800">{{ published_count }}</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Published listings" %}</p></div>
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800">{{ categories|length }}</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Property types" %}</p></div>
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-gold-700">AED</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "United Arab Emirates Dirham" %}</p></div>
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800" aria-hidden="true">🇦🇪</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Dubai · UAE" %}</p></div>
+</section>
+
+<!-- Explore + map -->
+<section id="explore" class="mt-10 scroll-mt-6">
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-sm font-semibold text-emerald-700">{% trans "Browse available properties" %}</p>
+      <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Find your next place" %}</h2>
+      <p class="mt-1 text-sm text-slate-600">{{ search_results|length }} {% trans "matching listing" %}{{ search_results|length|pluralize }}. {% trans "Refine by location, price, type, or features above." %}</p>
+    </div>
+  </div>
+  <section class="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5" aria-labelledby="nearby-map-heading">
+    <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h3 id="nearby-map-heading" class="font-semibold text-slate-900">{% trans "Explore properties on the map" %}</h3>
+        <p class="mt-1 max-w-2xl text-sm text-slate-500">{% blocktrans with site=SITE_NAME %}Property pins are approximate unless the owner explicitly shares an exact location. Your device location is optional and is never saved by {{ site }}.{% endblocktrans %}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-map-use-location class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "Use my location" %}</button>
+        <label for="nearby-radius" class="sr-only">{% trans "Nearby search radius" %}</label>
+        <select id="nearby-radius" data-map-radius class="rounded-lg border-slate-300 text-sm">
+          <option value="5">{% trans "Within 5 km" %}</option>
+          <option value="10">{% trans "Within 10 km" %}</option>
+          <option value="25" selected>{% trans "Within 25 km" %}</option>
+          <option value="50">{% trans "Within 50 km" %}</option>
+          <option value="100">{% trans "Within 100 km" %}</option>
+        </select>
+        <button type="button" data-map-clear-location class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{% trans "Show all" %}</button>
+      </div>
+    </div>
+    <p data-map-status role="status" aria-live="polite" class="mb-3 min-h-5 text-sm text-slate-600">{% trans "Select “Use my location” to find nearby listings. Map pins shown here are approximate by default." %}</p>
+    <div data-property-map data-map-data-id="property-map-data" role="application" aria-label="{% trans 'Map of matching properties' %}" class="property-map"></div>
+    <p data-map-no-properties hidden class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{% trans "No matching listings have map pins yet. Owners can add a pin from their property dashboard." %}</p>
+  </section>
+  <div id="property-results" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% for l in search_results %}
+      <a data-property-result="{{ l.pk }}" href="{{ l.get_absolute_url }}" class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
+        {% if l.cover %}<img src="{{ l.cover.image.url }}" alt="{{ l.cover.display_alt|default:l.title }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
+        {% else %}<div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-brand-50 to-slate-100 text-sm text-slate-400">{% trans "Property photo" %}</div>{% endif %}
+        <div class="flex flex-1 flex-col p-4">
+          <p class="font-semibold text-slate-900 group-hover:text-emerald-800">{{ l.title }}</p>
+          <p class="mt-1 text-sm text-slate-500">{{ l.get_category_display }} · {{ l.get_listing_type_display }} · {{ l.city }}, {{ l.country_name }}</p>
+          <p class="mt-3 text-lg font-bold text-emerald-700">{{ l.price|money:l.currency }}{% if l.rent_period %}<span class="text-sm font-medium text-slate-500"> / {{ l.rent_period }}</span>{% endif %}</p>
+        </div>
+      </a>
+    {% empty %}
+      <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center sm:col-span-2 xl:col-span-3">
+        <p class="font-semibold text-slate-800">{% trans "No matching properties yet" %}</p>
+        <p class="mt-1 text-sm text-slate-500">{% trans "Try another city or adjust your filters." %}</p>
+      </div>
+    {% endfor %}
+  </div>
+  {{ map_properties|json_script:"property-map-data" }}
+</section>
+
+<!-- Featured -->
+<section id="featured" class="mt-14 scroll-mt-6">
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-sm font-semibold text-emerald-700">{% trans "A place to get started" %}</p>
+      <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Featured properties" %}</h2>
+    </div>
+    <a href="#explore" class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">{% trans "Browse listings" %}</a>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% for l in featured_listings %}
+      <a href="{{ l.get_absolute_url }}" class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
+        {% if l.cover %}<img src="{{ l.cover.image.url }}" alt="{{ l.cover.display_alt|default:l.title }}" loading="lazy" class="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]">
+        {% else %}<div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-brand-50 to-slate-100 text-sm text-slate-400">{% trans "Property photo" %}</div>{% endif %}
+        <div class="flex flex-1 flex-col p-4">
+          <div class="flex items-start justify-between gap-3">
+            <p class="font-semibold text-slate-900 group-hover:text-emerald-800">{{ l.title }}</p>
+            {% if l.featured %}<span class="shrink-0 rounded-full bg-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-800">{% trans "Featured" %}</span>{% endif %}
+          </div>
+          <p class="mt-1 text-sm text-slate-500">{{ l.get_category_display }} · {{ l.get_listing_type_display }} · {{ l.city }}, {{ l.country_name }}</p>
+          <p class="mt-3 text-lg font-bold text-emerald-700">{{ l.price|money:l.currency }}{% if l.rent_period %}<span class="text-sm font-medium text-slate-500"> / {{ l.rent_period }}</span>{% endif %}</p>
+        </div>
+      </a>
+    {% empty %}
+      <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center sm:col-span-2 xl:col-span-3">
+        <p class="font-semibold text-slate-800">{% trans "New places are on the way" %}</p>
+        <p class="mt-1 text-sm text-slate-500">{% trans "Published properties will appear here as soon as they are available." %}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="mt-14">
+  <div class="mb-5">
+    <p class="text-sm font-semibold text-emerald-700">{% trans "Find the right fit" %}</p>
+    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Browse by property type" %}</h2>
+  </div>
+  <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    {% for value, label in categories %}
+      <a href="{% url 'listings:list' %}?category={{ value|urlencode }}" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50">
+        <span class="block text-sm font-semibold text-slate-900">{{ label }}</span>
+        <span class="mt-1 block text-xs text-slate-500">{% trans "Explore" %} {{ label|lower }} {% trans "listings" %}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if popular_locations %}
+<!-- Popular locations -->
+<section class="mt-14">
+  <div class="mb-5">
+    <p class="text-sm font-semibold text-emerald-700">{% trans "Explore local markets" %}</p>
+    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Popular locations" %}</h2>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for location in popular_locations %}
+      <a href="{% url 'listings:list' %}?city={{ location.city|urlencode }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:ring-emerald-300">
+        <span class="font-semibold text-slate-900">{{ location.city }}</span>
+        <span class="text-sm text-slate-500">{{ location.listing_count }} listing{{ location.listing_count|pluralize }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Trust band -->
+<section class="mt-14 overflow-hidden rounded-3xl bg-brand-950 px-5 py-9 text-white sm:px-8">
+  <div class="mx-auto max-w-5xl">
+    <p class="text-sm font-semibold text-gold-300">{% trans "A better property search" %}</p>
+    <h2 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Confidence at every step." %}</h2>
+    <div class="mt-6 grid gap-5 md:grid-cols-3">
+      <div><h3 class="font-semibold">{% trans "Clear listing details" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% blocktrans with site=SITE_NAME %}Owners publish listings directly; {{ site }} can still review reports and investigate issues.{% endblocktrans %}</p></div>
+      <div><h3 class="font-semibold">{% trans "Prices in AED" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% trans "Compare prices in United Arab Emirates Dirham, review location details, and check Dubai Land Department (DLD) / RERA information before you contact a publisher." %}</p></div>
+      <div><h3 class="font-semibold">{% trans "Direct, secure inquiries" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% trans "Message owners and track viewing requests from your account." %}</p></div>
+    </div>
+  </div>
+</section>
+
+{% if approved_reviews %}
+<!-- Reviews -->
+<section class="mt-14">
+  <div class="mb-5">
+    <p class="text-sm font-semibold text-emerald-700">{% trans "Client experiences" %}</p>
+    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "What people say" %}</h2>
+  </div>
+  <div class="grid gap-4 md:grid-cols-3">
+    {% for review in approved_reviews %}
+      <article class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <p class="text-sm font-semibold text-gold-700" aria-label="{{ review.rating }} {% trans 'out of 5 stars' %}">★ {{ review.rating }} / 5 · {{ review.get_category_display }}</p>
+        <p class="mt-3 text-sm leading-6 text-slate-600">{{ review.body }}</p>
+        <p class="mt-4 text-xs font-medium text-slate-500">{{ review.user.get_short_name|default:review.user.username }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- List a property CTA -->
+<section class="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-emerald-50 p-6 sm:flex-row sm:items-center sm:p-8">
+  <div>
+    <p class="text-sm font-semibold text-emerald-800">{% trans "Have a place to share?" %}</p>
+    <h2 class="mt-1 text-xl font-bold text-slate-900">{% trans "Reach people looking for their next home." %}</h2>
+    <p class="mt-1 text-sm text-slate-600">{% trans "Sign in to your owner account to add a property, or contact us to request access." %}</p>
+  </div>
+  <a href="/owner/accounts/login/" class="shrink-0 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "List a property" %}</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'leaflet.js' %}"></script>
+<script src="{% static 'js/modules/property-map.js' %}"></script>
+<script src="{% static 'js/modules/filters.js' %}"></script>
+{% endblock %}

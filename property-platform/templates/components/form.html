@@ -1,0 +1,4 @@
+{% for e in form.non_field_errors %}<p class="rounded bg-red-100 px-3 py-2 text-sm text-red-800">{{ e }}</p>{% endfor %}
+{% for field in form %}
+  {% if field.is_hidden %}{{ field }}{% else %}{% include "components/form_field.html" with wrapper_class="mb-3" %}{% endif %}
+{% endfor %}

@@ -1,0 +1,23 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<p class="mb-3 text-sm text-slate-600">Conversation with <b>{{ other_name }}</b> about
+  <a class="underline" href="{{ conversation.listing.get_absolute_url }}">{{ conversation.listing.title }}</a>
+  · <a class="underline" href="{% url 'messaging:inbox' %}">all messages</a></p>
+
+<div class="mb-4 max-h-[55vh] space-y-2 overflow-y-auto rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+  {% for m in chat %}
+    <div class="flex {% if m.sender_id == user.pk %}justify-end{% endif %}">
+      <div class="max-w-[80%] rounded-lg px-3 py-2 text-sm {% if m.sender_id == user.pk %}bg-emerald-600 text-white{% else %}bg-slate-100{% endif %}">
+        <p class="whitespace-pre-line">{{ m.body }}</p>
+        <p class="mt-1 text-[11px] opacity-70">{{ m.created_at|date:"d M H:i" }}</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<form method="post" class="space-y-2">
+  {% csrf_token %}
+  {% include "components/form.html" %}
+  <button class="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">Send</button>
+</form>
+{% endblock %}

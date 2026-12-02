@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+db.sqlite3
+data/
+staticfiles/
+node_modules/
+.env
+# uploaded files (keep the folders)
+media/listings/*
+!media/listings/.gitkeep
+media/owners/*
+!media/owners/.gitkeep
+# compiled Tailwind output is built by `npm run css:build`
+static/css/output.css
+.copilot-azure/

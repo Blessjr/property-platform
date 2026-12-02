@@ -1,0 +1,127 @@
+{% extends "layouts/public.html" %}
+{% load static formatting i18n %}
+{% block title %}{{ listing.title }} · {{ SITE_NAME }}{% endblock %}
+{% block head %}{% if map_properties %}<link rel="stylesheet" href="{% static 'leaflet.css' %}">{% endif %}{% endblock %}
+
+{% block content %}
+{% if not listing.is_published %}
+  <div class="mb-4 rounded-xl border border-amber-200 bg-amber-100 px-4 py-2 text-sm text-amber-900">{% trans "Preview — this listing is" %} “{{ listing.get_status_display }}” {% trans "and not visible to the public." %}</div>
+{% endif %}
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-5 lg:col-span-2">
+    {% if listing.images.all %}
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {% for img in listing.images.all %}<img src="{{ img.image.url }}" alt="{{ img.display_alt }}" loading="lazy" class="h-44 w-full rounded-xl object-cover {% if forloop.first %}col-span-2 h-72 sm:col-span-3{% endif %}">{% endfor %}
+      </div>
+    {% else %}
+      <div class="flex h-72 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-50 to-slate-100 text-sm text-slate-400">{% trans "Property photo" %}</div>
+    {% endif %}
+
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ listing.title }}</h1>
+        <p class="mt-1 text-sm text-slate-500">{{ listing.get_category_display }} · {{ listing.get_listing_type_display }}</p>
+      </div>
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'listings:favorite' listing.pk %}">{% csrf_token %}
+        <button class="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100" aria-pressed="{{ is_favorite|yesno:'true,false' }}">{% if is_favorite %}♥ {% trans "Saved" %}{% else %}♡ {% trans "Save" %}{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <p class="flex items-center gap-2 text-2xl font-bold text-emerald-700">{{ listing.price|money:listing.currency }}{% if listing.rent_period %}<span class="text-base font-medium text-slate-500"> / {{ listing.rent_period|lower }}</span>{% endif %}</p>
+    <p class="text-slate-500">{{ listing.city }}{% if listing.region %}, {{ listing.region }}{% endif %}, {{ listing.country_name }}</p>
+
+    {% if listing.attributes %}
+    <dl class="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm sm:grid-cols-3">
+      {% for key, value in listing.attributes.items %}<div><dt class="text-slate-500">{{ key|capfirst }}</dt><dd class="font-semibold text-slate-900">{{ value }}</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+
+    <p class="whitespace-pre-line leading-7 text-slate-700">{{ listing.description }}</p>
+
+    <section>
+      <h2 class="mb-2 text-lg font-semibold text-slate-900">{% trans "Location" %}</h2>
+      <p class="text-slate-600">{% if show_exact_address and listing.address %}{{ listing.address }}, {% endif %}{{ listing.city }}{% if listing.region %}, {{ listing.region }}{% endif %}, {{ listing.country_name }}</p>
+      {% if map_properties %}
+        <div class="mt-3 overflow-hidden rounded-2xl ring-1 ring-slate-200">
+          <div data-property-map data-map-data-id="property-detail-map-data" role="application" aria-label="{% trans 'Map showing this property' %}" class="property-map"></div>
+        </div>
+        {{ map_properties|json_script:"property-detail-map-data" }}
+        {% if not listing.exact_location_public and not show_exact_address %}<p class="mt-2 text-xs text-slate-500">{% trans "The map pin is approximate to protect the property's exact location." %}</p>{% endif %}
+      {% endif %}
+    </section>
+
+    {% if similar %}
+    <section>
+      <h2 class="mb-2 text-lg font-semibold text-slate-900">{% trans "Similar in" %} {{ listing.city }}</h2>
+      <div class="grid gap-3 md:grid-cols-3">{% for l in similar %}{% include "components/listing_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <!-- RERA / DLD compliance -->
+    <section class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
+      <p><strong>{% trans "RERA / Dubai Land Department notice:" %}</strong> {{ RERA_DISCLAIMER }}</p>
+      <p class="mt-2">{{ DLD_REGISTRATION_NOTE }}</p>
+      <a href="{% url 'rera_disclaimer' %}" class="mt-2 inline-block font-semibold underline">{% trans "RERA / DLD disclaimer" %}</a>
+    </section>
+  </div>
+
+  <aside class="space-y-4">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <h2 class="mb-3 font-semibold text-slate-900">{% trans "Contact" %} {% if profile %}{{ profile.display_name }}{% if profile.verified %} <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">✔ {% trans "verified" %}</span>{% endif %}{% endif %}</h2>
+      {% include "components/social_buttons.html" %}
+    </div>
+    {% if can_interact %}
+      <details open class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary class="cursor-pointer font-semibold text-slate-900">{% trans "Send a message" %}</summary>
+        {% if conversation %}<p class="mt-2 text-sm"><a class="text-emerald-700 underline" href="{% url 'messaging:thread' conversation.pk %}">{% trans "Open your conversation" %}</a></p>{% endif %}
+        <form method="post" action="{% url 'messaging:start' listing.pk %}" class="mt-3">
+          {% csrf_token %}
+          {% include "components/form.html" with form=message_form %}
+          <button class="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">{% trans "Send" %}</button>
+        </form>
+      </details>
+
+      <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary class="cursor-pointer font-semibold text-slate-900">{% trans "Request a visit" %}</summary>
+        <form method="post" action="{% url 'appointments:request' listing.pk %}" class="mt-3">
+          {% csrf_token %}
+          {% include "components/form.html" with form=visit_form %}
+          <button class="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">{% trans "Request visit" %}</button>
+        </form>
+      </details>
+
+      <details class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary class="cursor-pointer font-semibold text-slate-900">{% if listing.listing_type == 'RENT' %}{% trans "Apply to rent" %}{% else %}{% trans "Make an offer" %}{% endif %}</summary>
+        {% if open_application %}
+          <p class="mt-3 text-sm">{% trans "You already applied — status:" %} <b>{{ open_application.get_status_display }}</b>.
+            <a class="text-emerald-700 underline" href="{% url 'applications:mine' %}">{% trans "View" %}</a></p>
+        {% else %}
+          <form method="post" action="{% url 'applications:apply' listing.pk %}" class="mt-3">
+            {% csrf_token %}
+            {% include "components/form.html" with form=application_form %}
+            <button class="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">{% trans "Send application" %}</button>
+          </form>
+        {% endif %}
+      </details>
+    {% elif listing.is_published and not user.is_authenticated %}
+      <form method="post" action="{% url 'inquiries:send' listing.pk %}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        {% csrf_token %}
+        <h2 class="mb-1 font-semibold text-slate-900">{% trans "Send a message" %}</h2>
+        <p class="mb-3 text-xs text-slate-500"><a class="underline" href="{% if request.workspace_role == 'client' %}/client/accounts/login/?next={{ request.path|urlencode }}{% else %}/client/accounts/login/?next=/client{{ request.path|urlencode }}{% endif %}">{% trans "Log in" %}</a> {% trans "or" %} <a class="underline" href="/client/accounts/register/">{% trans "sign up" %}</a> {% trans "to follow replies, book visits and apply." %}</p>
+        {% include "components/form.html" with form=inquiry_form %}
+        <button class="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold text-white hover:bg-emerald-700">{% trans "Send" %}</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if map_properties %}
+<script src="{% static 'leaflet.js' %}"></script>
+<script src="{% static 'js/modules/property-map.js' %}"></script>
+{% endif %}
+{% endblock %}

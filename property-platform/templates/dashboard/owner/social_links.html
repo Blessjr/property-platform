@@ -1,0 +1,22 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<p class="mb-4 text-sm text-slate-600">These channels appear as contact buttons on all your listings. WhatsApp opens a chat pre-filled with the listing link.</p>
+<div class="grid gap-6 md:grid-cols-2">
+  <div class="space-y-2">
+    {% for link in links %}
+      <div class="flex items-center justify-between rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200">
+        <div><p class="font-medium">{{ link.get_platform_display }}{% if link.is_primary %} <span class="text-xs text-emerald-700">· first</span>{% endif %}</p>
+          <p class="text-sm text-slate-500">{{ link.value }}</p></div>
+        <form method="post" action="{% url 'dashboard:owner_social_delete' link.pk %}">{% csrf_token %}
+          <button class="text-sm text-red-700 hover:underline">Remove</button></form>
+      </div>
+    {% empty %}<p class="text-slate-500">No channel yet.</p>{% endfor %}
+  </div>
+  <form method="post" class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    {% csrf_token %}
+    <h2 class="mb-3 font-semibold">Add or update a channel</h2>
+    {% include "components/form.html" %}
+    <button class="rounded-md bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">Save channel</button>
+  </form>
+</div>
+{% endblock %}

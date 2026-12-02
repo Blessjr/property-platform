@@ -1,0 +1,33 @@
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1c36">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{% blocktrans with site=SITE_NAME %}{{ site }} — professional property search across Dubai and the United Arab Emirates. Buy, rent and list homes, apartments, villas and commercial property in AED.{% endblocktrans %}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:locale" content="{{ LANGUAGE_CODE|default:'en' }}">
+  <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/output.css' %}?v=6">
+  <style>
+    /* Inline critical: reserve space, prevent icon font flash */
+    [hidden] { display: none !important; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+  {% block body %}{% endblock %}
+  <script src="{% static 'js/main.js' %}?v=5" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

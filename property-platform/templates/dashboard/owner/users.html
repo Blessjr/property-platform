@@ -1,0 +1,51 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="text-sm text-slate-600">{{ client_count }} registered client{{ client_count|pluralize }}. Website Admins can manage client and owner accounts; only Superadmins can create or promote Website Admins.</p>
+  </div>
+  <a href="{% url 'dashboard:owner_account_create' %}" class="inline-flex items-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Create owner account</a>
+</div>
+<div class="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+  <table class="w-full min-w-[42rem] text-left text-sm">
+    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+      <tr><th class="px-5 py-3">Account</th><th class="px-5 py-3">Role</th><th class="px-5 py-3">Status</th><th class="px-5 py-3 text-right">Access</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for managed_user in managed_users %}
+        <tr>
+          <td class="px-5 py-4">
+            <p class="font-semibold text-slate-900">{{ managed_user.get_full_name|default:managed_user.username }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ managed_user.email|default:"No email set" }}</p>
+          </td>
+          <td class="px-5 py-4 text-slate-600">{{ managed_user.get_role_display }}</td>
+          <td class="px-5 py-4">
+            {% if managed_user.is_active %}
+              <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Active</span>
+            {% else %}
+              <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Suspended</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-4 text-right">
+            {% if managed_user.pk != user.pk %}
+              <form method="post" action="{% url 'dashboard:user_status' managed_user.pk %}" class="inline">
+                {% csrf_token %}
+                {% if managed_user.is_active %}
+                  <button name="action" value="deactivate" onclick="return confirm('Suspend this account?')" class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">Suspend</button>
+                {% else %}
+                  <button name="action" value="activate" onclick="return confirm('Restore this account?')" class="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">Restore</button>
+                {% endif %}
+              </form>
+            {% else %}
+              <span class="text-xs text-slate-400">Current account</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="px-5 py-12 text-center text-sm text-slate-500">No accounts are available.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-4 text-xs leading-5 text-slate-500">Owner accounts can manage their own properties. Website Admin accounts and Django administration are controlled by Superadmins.</p>
+{% endblock %}

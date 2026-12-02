@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+  {% include "components/navbar.html" %}
+  {% include "components/messages.html" %}
+  <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    {% block content %}{% endblock %}
+  </main>
+  {% include "components/footer.html" %}
+{% endblock %}

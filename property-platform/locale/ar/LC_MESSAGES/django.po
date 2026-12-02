@@ -1,0 +1,412 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PropertyHub\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+# ---- Chrome / navigation ----
+msgid "Skip to main content"
+msgstr "تخطَّ إلى المحتوى الرئيسي"
+
+msgid "Main navigation"
+msgstr "التنقل الرئيسي"
+
+msgid "Toggle navigation"
+msgstr "تبديل القائمة"
+
+msgid "home"
+msgstr "الرئيسية"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Browse properties"
+msgstr "تصفّح العقارات"
+
+msgid "About us"
+msgstr "من نحن"
+
+msgid "Contact us"
+msgstr "اتصل بنا"
+
+msgid "My profile"
+msgstr "ملفي الشخصي"
+
+msgid "My account"
+msgstr "حسابي"
+
+msgid "Superadmin"
+msgstr "مدير النظام"
+
+msgid "Admin"
+msgstr "مسؤول"
+
+msgid "Owner"
+msgstr "مالك"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+msgid "Create listing"
+msgstr "أضف عقارًا"
+
+msgid "Create client account"
+msgstr "أنشئ حساب عميل"
+
+msgid "Create account"
+msgstr "أنشئ حسابًا"
+
+msgid "Create an account"
+msgstr "أنشئ حسابًا"
+
+msgid "Messages"
+msgstr "الرسائل"
+
+msgid "Notifications"
+msgstr "الإشعارات"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Sign up"
+msgstr "إنشاء حساب"
+
+msgid "Owner sign in"
+msgstr "دخول المالك"
+
+msgid "Website Admin sign in"
+msgstr "دخول مسؤول الموقع"
+
+msgid "Dubai · UAE"
+msgstr "دبي · الإمارات"
+
+msgid "Dubai · United Arab Emirates"
+msgstr "دبي · الإمارات العربية المتحدة"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Choose language"
+msgstr "اختر اللغة"
+
+msgid "WCAG 2.1 AA aligned"
+msgstr "متوافق مع WCAG 2.1 المستوى AA"
+
+# ---- Footer ----
+msgid "Explore"
+msgstr "استكشف"
+
+msgid "Featured properties"
+msgstr "عقارات مميزة"
+
+msgid "Your account"
+msgstr "حسابك"
+
+msgid "Legal & trust"
+msgstr "قانوني والثقة"
+
+msgid "Terms of use"
+msgstr "شروط الاستخدام"
+
+msgid "Privacy policy"
+msgstr "سياسة الخصوصية"
+
+msgid "Accessibility"
+msgstr "إمكانية الوصول"
+
+msgid "Accessibility statement"
+msgstr "بيان إمكانية الوصول"
+
+msgid "RERA / DLD disclaimer"
+msgstr "إخلاء مسؤولية RERA / دائرة الأراضي"
+
+msgid "RERA / Dubai Land Department disclaimer"
+msgstr "إخلاء مسؤولية RERA / دائرة الأراضي في دبي"
+
+msgid "Read more"
+msgstr "اقرأ المزيد"
+
+msgid "All rights reserved."
+msgstr "جميع الحقوق محفوظة."
+
+msgid "Prices in AED (United Arab Emirates Dirham)."
+msgstr "الأسعار بالدرهم الإماراتي (AED)."
+
+msgid "RERA / DLD notice:"
+msgstr "إشعار RERA / الأراضي:"
+
+msgid "Legal"
+msgstr "قانوني"
+
+# ---- Listing / search ----
+msgid "Find your place"
+msgstr "اعثر على مكانك"
+
+msgid "Find a place that feels like yours."
+msgstr "اعثر على مكان يشعرك أنه ملكك."
+
+msgid "A better way to find your place"
+msgstr "طريقة أفضل لإيجاد مكانك"
+
+msgid "Search trusted local listings across Dubai, compare prices in AED and find the right property for your next move."
+msgstr "ابحث في قوائم موثوقة عبر دبي، قارن الأسعار بالدرهم الإماراتي، واعثر على العقار المناسب لخطوتك القادمة."
+
+msgid "Prices in AED"
+msgstr "الأسعار بالدرهم الإماراتي"
+
+msgid "Browse available properties"
+msgstr "تصفّح العقارات المتاحة"
+
+msgid "Find your next place"
+msgstr "اعثر على مكانك القادم"
+
+msgid "matching listing"
+msgstr "قائمة مطابقة"
+
+msgid "Refine by location, price, type, or features above."
+msgstr "حسّن حسب الموقع أو السعر أو النوع أو المزايا أعلاه."
+
+msgid "Explore properties on the map"
+msgstr "استكشف العقارات على الخريطة"
+
+msgid "Use my location"
+msgstr "استخدم موقعي"
+
+msgid "Show all"
+msgstr "عرض الكل"
+
+msgid "Nearby search radius"
+msgstr "نطاق البحث القريب"
+
+msgid "Within 5 km"
+msgstr "ضمن 5 كم"
+
+msgid "Within 10 km"
+msgstr "ضمن 10 كم"
+
+msgid "Within 25 km"
+msgstr "ضمن 25 كم"
+
+msgid "Within 50 km"
+msgstr "ضمن 50 كم"
+
+msgid "Within 100 km"
+msgstr "ضمن 100 كم"
+
+msgid "Property photo"
+msgstr "صورة العقار"
+
+msgid "Search properties"
+msgstr "ابحث عن عقارات"
+
+msgid "More filters"
+msgstr "المزيد من التصفية"
+
+msgid "Describe the property you are looking for"
+msgstr "صف العقار الذي تبحث عنه"
+
+msgid "Search with assistant"
+msgstr "ابحث بالمساعد"
+
+msgid "Search by keyword, country, city, neighborhood or address. Your device location is never required."
+msgstr "ابحث بكلمة مفتاحية أو دولة أو مدينة أو حي أو عنوان. لا يلزم موقع جهازك أبدًا."
+
+msgid "No matching properties yet"
+msgstr "لا توجد عقارات مطابقة بعد"
+
+msgid "Try another city or adjust your filters."
+msgstr "جرّب مدينة أخرى أو عدّل عوامل التصفية."
+
+msgid "A place to get started"
+msgstr "مكان للبدء"
+
+msgid "Browse listings"
+msgstr "تصفّح القوائم"
+
+msgid "Find the right fit"
+msgstr "اعثر على المناسب"
+
+msgid "Browse by property type"
+msgstr "تصفّح حسب نوع العقار"
+
+msgid "listings"
+msgstr "قوائم"
+
+msgid "Explore local markets"
+msgstr "استكشف الأسواق المحلية"
+
+msgid "Popular locations"
+msgstr "مواقع شائعة"
+
+msgid "A better property search"
+msgstr "بحث عقاري أفضل"
+
+msgid "Confidence at every step."
+msgstr "الثقة في كل خطوة."
+
+msgid "Clear listing details"
+msgstr "تفاصيل واضحة للعقار"
+
+msgid "Direct, secure inquiries"
+msgstr "استفسارات مباشرة وآمنة"
+
+msgid "Client experiences"
+msgstr "تجارب العملاء"
+
+msgid "What people say"
+msgstr "ماذا يقول الناس"
+
+msgid "out of 5 stars"
+msgstr "من 5 نجوم"
+
+msgid "Have a place to share?"
+msgstr "لديك عقار لمشاركته؟"
+
+msgid "Reach people looking for their next home."
+msgstr "تواصل مع من يبحثون عن منزلهم القادم."
+
+msgid "List a property"
+msgstr "أدرج عقارًا"
+
+msgid "Location"
+msgstr "الموقع"
+
+msgid "Similar in"
+msgstr "مشابه في"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Saved"
+msgstr "محفوظ"
+
+msgid "verified"
+msgstr "موثّق"
+
+msgid "Contact"
+msgstr "تواصل"
+
+msgid "Send a message"
+msgstr "أرسل رسالة"
+
+msgid "Send"
+msgstr "إرسال"
+
+msgid "Request a visit"
+msgstr "اطلب زيارة"
+
+msgid "Request visit"
+msgstr "اطلب زيارة"
+
+msgid "Apply to rent"
+msgstr "قدّم للإيجار"
+
+msgid "Make an offer"
+msgstr "قدّم عرضًا"
+
+msgid "Send application"
+msgstr "أرسل الطلب"
+
+msgid "Open your conversation"
+msgstr "افتح محادثتك"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "or"
+msgstr "أو"
+
+msgid "sign up"
+msgstr "أنشئ حسابًا"
+
+msgid "Map of matching properties"
+msgstr "خريطة العقارات المطابقة"
+
+msgid "Map showing this property"
+msgstr "خريطة تعرض هذا العقار"
+
+msgid "RERA / Dubai Land Department notice:"
+msgstr "إشعار RERA / دائرة الأراضي في دبي:"
+
+# ---- Auth ----
+msgid "Welcome back."
+msgstr "مرحبًا بعودتك."
+
+msgid "Use your PropertyHub account credentials."
+msgstr "استخدم بيانات حسابك في PropertyHub."
+
+msgid "Forgot password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "No account?"
+msgstr "ليس لديك حساب؟"
+
+msgid "Create a client account"
+msgstr "أنشئ حساب عميل"
+
+msgid "Make your next move."
+msgstr "اصنع خطوتك القادمة."
+
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+msgid "It only takes a moment to get started."
+msgstr "يستغرق الأمر لحظة فقط للبدء."
+
+msgid "Already registered?"
+msgstr "مسجّل بالفعل؟"
+
+msgid "Reset your password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Send reset link"
+msgstr "أرسل رابط التعيين"
+
+msgid "Back to sign in"
+msgstr "العودة لتسجيل الدخول"
+
+msgid "Check your email"
+msgstr "تحقق من بريدك"
+
+msgid "Set a new password"
+msgstr "عيّن كلمة مرور جديدة"
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Password reset complete"
+msgstr "اكتملت إعادة تعيين كلمة المرور"
+
+msgid "Password reset"
+msgstr "إعادة تعيين كلمة المرور"
+
+# ---- Reviews ----
+msgid "Give a review"
+msgstr "قدّم مراجعة"
+
+msgid "Submit review"
+msgstr "أرسل المراجعة"
+
+msgid "Your reviews"
+msgstr "مراجعاتك"
+
+msgid "Share your experience"
+msgstr "شارك تجربتك"
+
+msgid "Reviews stay private until approved."
+msgstr "تبقى المراجعات خاصة حتى تتم الموافقة عليها."
+
+msgid "Approve"
+msgstr "موافقة"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Review the website"
+msgstr "قيّم الموقع"

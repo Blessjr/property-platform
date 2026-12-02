@@ -1,0 +1,34 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+  <p class="max-w-2xl text-sm leading-6 text-slate-600">{% if user.is_owner %}Manage your listings, viewing requests, and property activity.{% else %}Review and manage property listings across the platform.{% endif %}</p>
+  <a href="{% url 'dashboard:owner_listing_create' %}" class="inline-flex items-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Create listing</a>
+</div>
+<div class="space-y-3">
+  {% for listing in listings %}
+  <article class="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    {% if listing.cover %}<img src="{{ listing.cover.image.url }}" alt="" class="h-20 w-28 rounded-xl object-cover">{% else %}<div class="flex h-20 w-28 items-center justify-center rounded-xl bg-slate-100 text-xs text-slate-400">No photo</div>{% endif %}
+    <div class="min-w-0 flex-1">
+      <a href="{{ listing.get_absolute_url }}" class="block truncate font-semibold text-slate-900 hover:text-emerald-800 hover:underline">{{ listing.title }}</a>
+      <p class="mt-1 text-sm text-slate-500">{{ listing.city }}, {{ listing.country_name }} · {{ listing.price|money:listing.currency }} · {{ listing.views }} views</p>
+    </div>
+    {% include "components/status_badge.html" %}
+    <div class="flex flex-wrap gap-2 text-sm">
+      <a class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50" href="{% url 'dashboard:owner_listing_edit' listing.pk %}">Edit</a>
+      <form method="post" action="{% url 'dashboard:listing_status' listing.pk %}" class="flex flex-wrap gap-2">{% csrf_token %}
+        {% if listing.status == 'DRAFT' or listing.status == 'REJECTED' or listing.status == 'PENDING_REVIEW' %}<button name="action" value="publish" class="rounded-lg border border-emerald-200 px-3 py-2 font-medium text-emerald-800 hover:bg-emerald-50">Publish listing</button>{% endif %}
+        {% if listing.status == 'PUBLISHED' %}<button name="action" value="unpublish" class="rounded-lg border border-amber-200 px-3 py-2 font-medium text-amber-800 hover:bg-amber-50">Unpublish</button><button name="action" value="close" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Mark sold/rented</button>{% endif %}
+        {% if listing.status != 'ARCHIVED' %}<button name="action" value="archive" class="rounded-lg border border-red-200 px-3 py-2 font-medium text-red-700 hover:bg-red-50">Archive</button>{% endif %}
+      </form>
+    </div>
+  </article>
+  {% empty %}
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <h2 class="font-semibold text-slate-900">No properties yet</h2>
+      <p class="mt-2 text-sm text-slate-500">Publish your first listing to make it visible to clients immediately.</p>
+      <a href="{% url 'dashboard:owner_listing_create' %}" class="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Create your first listing</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="space-y-3">
+  {% for a in applications %}
+  <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <p class="text-xs uppercase tracking-wide text-slate-400">{{ a.kind_label }}</p>
+        <a class="font-medium hover:underline" href="{{ a.listing.get_absolute_url }}">{{ a.listing.title }}</a>
+        <p class="text-sm text-slate-600">{{ a.applicant.get_username }}{% if a.amount %} · {{ a.amount|money:a.listing.currency }}{% endif %}{% if a.move_in_date %} · move-in {{ a.move_in_date|date:"d M Y" }}{% endif %}{% if a.occupants %} · {{ a.occupants }} occupant{{ a.occupants|pluralize }}{% endif %}</p>
+      </div>
+      {% include "components/status_pill.html" with status=a.status label=a.get_status_display %}
+    </div>
+    <p class="mt-2 whitespace-pre-line text-sm text-slate-600">{{ a.message }}</p>
+    {% if a.status == 'SUBMITTED' or a.status == 'UNDER_REVIEW' %}
+    <form method="post" action="{% url 'applications:act' a.pk %}" class="mt-2 flex flex-wrap items-center gap-2 text-sm">{% csrf_token %}
+      <input type="hidden" name="from" value="owner">
+      <input name="owner_note" maxlength="500" placeholder="Note to applicant (optional)" class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1">
+      {% if a.status == 'SUBMITTED' %}<button name="action" value="review" class="rounded border px-3 py-1 hover:bg-slate-100">Mark under review</button>{% endif %}
+      <button name="action" value="accept" class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700">Accept</button>
+      <button name="action" value="decline" class="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700">Decline</button>
+    </form>
+    {% endif %}
+  </div>
+  {% empty %}<p class="text-slate-500">No applications received yet.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="space-y-3">
+  {% for inquiry in inquiries %}
+    <article class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <p class="text-sm text-slate-500">
+        {{ inquiry.created_at|date:"d M Y H:i" }} ·
+        <a class="font-medium text-emerald-800 underline" href="{{ inquiry.listing.get_absolute_url }}">{{ inquiry.listing.title }}</a>
+      </p>
+      <p class="mt-2 font-medium text-slate-900">Your message to {{ inquiry.listing.owner.get_full_name|default:inquiry.listing.owner.username }}</p>
+      <p class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ inquiry.message }}</p>
+    </article>
+  {% empty %}
+    <p class="rounded-xl bg-white p-6 text-sm text-slate-600 shadow-sm ring-1 ring-slate-200">You have not sent any property inquiries yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

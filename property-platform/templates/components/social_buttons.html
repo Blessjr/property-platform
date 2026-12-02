@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-2">
+  {% for link, url in social_links %}
+    <a href="{{ url }}" target="_blank" rel="noopener noreferrer"
+       class="rounded-md px-3 py-1.5 text-sm font-medium text-white {{ link.button_classes }}">{{ link.get_platform_display }}</a>
+  {% empty %}
+    <p class="text-sm text-slate-500">The owner has not added contact channels yet — use the message form.</p>
+  {% endfor %}
+</div>

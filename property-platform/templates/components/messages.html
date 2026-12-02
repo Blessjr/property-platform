@@ -1,0 +1,14 @@
+{% if messages %}
+<div class="mx-auto mt-4 max-w-7xl space-y-2 px-4" role="region" aria-label="Notifications" aria-live="polite">
+  {% for m in messages %}
+    <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm shadow-sm
+      {% if m.tags == 'error' %}border-red-200 bg-red-50 text-red-800
+      {% elif m.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-900
+      {% elif m.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-900
+      {% else %}border-slate-200 bg-white text-slate-700{% endif %}">
+      <span aria-hidden="true">{% if m.tags == 'error' %}⚠{% elif m.tags == 'warning' %}!{% elif m.tags == 'success' %}✓{% else %}ℹ{% endif %}</span>
+      <span>{{ m }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

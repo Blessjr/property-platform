@@ -1,0 +1,16 @@
+<div class="{{ wrapper_class }}">
+  <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-700">{{ field.label }}{% if field.field.required %} <span class="text-red-500" aria-hidden="true">*</span><span class="sr-only">(required)</span>{% endif %}</label>
+  {% if field.field.widget.input_type == "password" %}
+    <div class="relative">
+      {{ field }}
+      <button type="button" class="absolute inset-y-0 right-0 inline-flex items-center rounded-r-lg px-3 text-slate-500 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500" data-password-toggle aria-controls="{{ field.id_for_label }}" aria-label="Show password" aria-pressed="false">
+        <svg data-icon-show aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <svg data-icon-hide aria-hidden="true" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 6.2A10.7 10.7 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16.2 16.2 0 0 1-3.1 3.7M6.2 6.2C3.9 7.7 2.5 12 2.5 12s3.4 6 9.5 6c1 0 1.9-.2 2.7-.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+      </button>
+    </div>
+  {% else %}
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="mt-1 text-xs font-medium text-red-600">{{ e }}</p>{% endfor %}
+</div>

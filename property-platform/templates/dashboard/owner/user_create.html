@@ -1,0 +1,16 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="max-w-2xl rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+  <div class="mb-6">
+    <p class="text-sm leading-6 text-amber-800">Owner accounts can manage listings, users, reviews, and website settings. Create one only for a trusted administrator.</p>
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    {% include "components/form.html" %}
+    <div class="mt-6 flex flex-wrap gap-3">
+      <button class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Create owner account</button>
+      <a href="{% url 'dashboard:user_management' %}" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

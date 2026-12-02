@@ -1,0 +1,199 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting i18n %}
+{% block content %}
+{% with m=monitoring %}
+<!-- ============================ System header ============================ -->
+<section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-5 text-white shadow-lift sm:p-6">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">
+        <span class="relative inline-flex h-2 w-2" aria-hidden="true"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-300 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-gold-300"></span></span>
+        {% trans "Website operations" %} · {% trans "Monitoring" %}
+      </p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Operations overview" %}</h2>
+      <p class="mt-1 max-w-2xl text-sm leading-6 text-emerald-100">{% trans "Real-time platform health, accounts, listings, inquiries, moderation, reviews, financial totals and audited administrative activity. Superadmin-only system controls remain in Django administration." %}</p>
+      <p class="mt-2 text-xs text-emerald-200">
+        {% trans "System time" %}: {{ m.system.now|date:"D d M Y, H:i" }} (Asia/Dubai) ·
+        {% trans "Last audited activity" %}: {% if m.system.last_activity_at %}{{ m.system.last_activity_at|date:"D d M Y, H:i" }}{% else %}{% trans "none" %}{% endif %}{% if m.system.last_activity_by %} · {{ m.system.last_activity_by }}{% endif %}
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2 no-print">
+      <a href="{% url 'dashboard:owner_listing_create' %}" class="inline-flex items-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-gold-50">+ {% trans "Create listing" %}</a>
+      <a href="{% url 'dashboard:audit_log' %}" class="inline-flex items-center rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">{% trans "Audit log" %}</a>
+      {% if user.is_superuser %}<a href="{% url 'admin:index' %}" class="inline-flex items-center rounded-xl border border-gold-300/50 bg-gold-500/20 px-4 py-2.5 text-sm font-semibold text-gold-100 hover:bg-gold-500/30">{% trans "Django administration" %}</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- ============================ KPI grid ============================ -->
+<section aria-label="Platform statistics" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+  {% for kpi in m.kpis %}
+  {% if kpi.href %}<a href="{% url kpi.href %}" class="group block">{% else %}<div>{% endif %}
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{{ kpi.label }}</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full {% if kpi.tone == 'amber' %}bg-amber-500{% elif kpi.tone == 'green' %}bg-emerald-500{% else %}bg-brand-500{% endif %}" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ kpi.value }}</p>
+      {% if kpi.trend %}<p class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">+{{ kpi.trend }} {{ kpi.trend_label }}</p>{% endif %}
+    </div>
+  {% if kpi.href %}</a>{% else %}</div>{% endif %}
+  {% endfor %}
+</section>
+
+<!-- ============================ Period summary ============================ -->
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <h2 class="text-sm font-semibold text-slate-900">{% trans "Last 30 days" %}</h2>
+  <div class="mt-3 grid grid-cols-3 gap-3 text-center">
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">{{ m.period.new_users }}</p><p class="text-xs text-slate-500">{% trans "new users" %}</p></div>
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">{{ m.period.new_listings }}</p><p class="text-xs text-slate-500">{% trans "new listings" %}</p></div>
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">{{ m.period.new_inquiries }}</p><p class="text-xs text-slate-500">{% trans "new inquiries" %}</p></div>
+  </div>
+</section>
+
+<!-- ============================ Charts (CSS bar charts) ============================ -->
+<section class="mb-6 grid gap-4 lg:grid-cols-3">
+  {% for chart in m.charts %}
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{{ chart.title }} <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="{{ chart.title }} bar chart">
+      {% for point in chart.series %}
+      <div class="group flex flex-1 flex-col items-center justify-end" title="{{ point.date|date:'d M' }}: {{ point.n }}">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: {% widthratio point.n chart.max 100 %}%; min-height: 2px;"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>{{ chart.series.0.date|date:"d M" }}</span><span>{{ chart.series.13.date|date:"d M" }}</span></div>
+  </article>
+  {% endfor %}
+</section>
+
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <!-- Listing status breakdown -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{% trans "Listings by status" %}</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+
+      <div class="flex justify-between"><dt class="text-slate-500">Published</dt><dd class="font-semibold text-emerald-700">{{ m.listing_status.PUBLISHED|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Awaiting review</dt><dd class="font-semibold text-amber-600">{{ m.listing_status.PENDING_REVIEW|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Draft</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.DRAFT|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Rejected</dt><dd class="font-semibold text-red-600">{{ m.listing_status.REJECTED|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Sold / rented</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.CLOSED|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Archived</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.ARCHIVED|default:0 }}</dd></div>
+    </dl>
+  </article>
+
+  <!-- Category breakdown -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{% trans "Listings by type" %}</h2>
+    <ul class="mt-3 space-y-2 text-sm">
+      {% for row in m.category_breakdown %}
+      <li class="flex justify-between"><span class="text-slate-600">{{ row.category }}</span><span class="font-semibold text-slate-900">{{ row.n }}</span></li>
+      {% empty %}<li class="text-slate-500">No listings.</li>{% endfor %}
+    </ul>
+  </article>
+
+  <!-- System health -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{% trans "System health" %}</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-slate-500">Active users</dt><dd class="font-semibold">{{ m.system.active_users }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Suspended</dt><dd class="font-semibold">{{ m.system.inactive_users }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Superadmins</dt><dd class="font-semibold">{{ m.system.superadmins }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Website admins</dt><dd class="font-semibold">{{ m.system.website_admins }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Featured listings</dt><dd class="font-semibold">{{ m.system.featured_listings }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">With map pin</dt><dd class="font-semibold">{{ m.system.published_with_map }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">With photos</dt><dd class="font-semibold">{{ m.system.listings_with_images }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">New support</dt><dd class="font-semibold">{{ m.system.unread_support }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Audit events</dt><dd class="font-semibold">{{ m.system.audit_events }}</dd></div>
+    </dl>
+  </article>
+</div>
+
+<!-- Financial totals grouped by currency (never converted) -->
+{% if m.currency_totals %}
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <h2 class="text-sm font-semibold text-slate-900">{% trans "Recorded financial totals" %} <span class="text-xs font-normal text-slate-400">{% trans "grouped by currency; not converted" %}</span></h2>
+  <div class="table-responsive mt-3 overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-xs uppercase tracking-wide text-slate-500"><th class="py-2">{% trans "Currency" %}</th><th class="py-2 text-right">{% trans "Records" %}</th><th class="py-2 text-right">{% trans "Amount" %}</th><th class="py-2 text-right">{% trans "Commission" %}</th><th class="py-2 text-right">{% trans "Expenses" %}</th></tr></thead>
+    <tbody>
+      {% for row in m.currency_totals %}
+      <tr class="border-t border-slate-100"><td class="py-2 font-semibold">{{ row.currency|default:"AED" }}</td><td class="py-2 text-right">{{ row.n }}</td><td class="py-2 text-right">{{ row.amount|money:row.currency }}</td><td class="py-2 text-right">{{ row.commission|money:row.currency }}</td><td class="py-2 text-right">{{ row.expenses|money:row.currency }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============================ Quick actions ============================ -->
+<section class="mb-6">
+  <h2 class="mb-3 text-sm font-semibold text-slate-900">{% trans "Quick actions" %}</h2>
+  <div class="flex flex-wrap gap-2">
+    {% for action in m.quick_actions %}
+    <a href="{% url action.href %}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">{{ action.label }}</a>
+    {% endfor %}
+    <a href="{% url 'dashboard:user_management' %}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Client &amp; owner accounts</a>
+  </div>
+</section>
+
+<!-- ============================ Streams ============================ -->
+<div class="grid gap-4 xl:grid-cols-2">
+  <!-- Recent inquiries -->
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-900">{% trans "Recent inquiries" %}</h2>
+      <a href="{% url 'dashboard:admin_inquiries' %}" class="text-xs font-semibold text-emerald-700 hover:underline">{% trans "Manage" %}</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+      {% for inquiry in recent_inquiries %}
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">{{ inquiry.name }} · {{ inquiry.listing.title }}</p>
+          <p class="truncate text-xs text-slate-500">{{ inquiry.contact }}</p>
+          <p class="text-[11px] text-slate-400">{{ inquiry.created_at|date:"d M Y, H:i" }}</p>
+        </div>
+      {% empty %}<p class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">{% trans "New property inquiries will appear here." %}</p>{% endfor %}
+    </div>
+  </section>
+
+  <!-- Administrative activity / audit -->
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-900">{% trans "Administrative activity" %}</h2>
+      <a href="{% url 'dashboard:audit_log' %}" class="text-xs font-semibold text-emerald-700 hover:underline">{% trans "View audit log" %}</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+      {% for entry in recent_activity %}
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">{{ entry.user|default:"System" }} · {{ entry.get_action_flag_display }}</p>
+          <p class="truncate text-xs text-slate-600">{{ entry.object_repr }}</p>
+          <p class="text-[11px] text-slate-400">{{ entry.action_time|date:"d M Y, H:i" }}</p>
+        </div>
+      {% empty %}<p class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">{% trans "No administrative activity recorded yet." %}</p>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- Pending moderation -->
+{% if m.pending_listings %}
+<section class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 shadow-sm sm:p-5">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="text-sm font-semibold text-amber-900">{% trans "Awaiting review" %}</h2>
+    <a href="{% url 'dashboard:moderation' %}" class="text-xs font-semibold text-amber-800 hover:underline">{% trans "Open moderation queue" %}</a>
+  </div>
+  <ul class="space-y-1 text-sm">
+    {% for l in m.pending_listings %}<li class="flex justify-between gap-2"><span class="truncate text-amber-900">{{ l.title }}</span><span class="shrink-0 text-xs text-amber-700">{{ l.city }} · {{ l.price|money:l.currency }}</span></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<!-- Open support -->
+{% if m.open_support %}
+<section class="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-semibold text-slate-900">{% trans "Open support" %}</h2><a href="{% url 'dashboard:support' %}" class="text-xs font-semibold text-emerald-700 hover:underline">{% trans "Manage" %}</a></div>
+  <ul class="space-y-1 text-sm">{% for msg in m.open_support %}<li class="truncate text-slate-700">{{ msg.subject|default:msg.name }} — {{ msg.email }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

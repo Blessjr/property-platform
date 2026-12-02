@@ -1,0 +1,46 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+  <section class="superadmin-dashboard" aria-labelledby="platform-control-heading">
+    <header class="superadmin-dashboard__intro">
+      <h1 id="platform-control-heading">Platform control center</h1>
+      <p>Professional monitoring: marketplace activity, accounts, listings, inquiries, reviews, financial totals, and audited administrative changes across the UAE &amp; Dubai platform. Prices in AED.</p>
+      <p><a href="{% url 'inquiries:mine' %}">View my sent property inquiries</a></p>
+      <p><a href="{% url 'dashboard:financial_reports' %}">View platform financial records and reports</a></p>
+    </header>
+
+    <div class="superadmin-dashboard__metrics" aria-label="Platform statistics">
+      <article class="superadmin-dashboard__metric"><span>Registered users</span><strong>{{ platform_user_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Clients</span><strong>{{ platform_client_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Owners</span><strong>{{ platform_owner_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Website admins</span><strong>{{ platform_website_admin_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Superadmins</span><strong>{{ platform_superadmin_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Active listings</span><strong>{{ active_listing_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Listings awaiting review</span><strong>{{ pending_listing_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>All listings</span><strong>{{ platform_listing_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Inquiries</span><strong>{{ platform_inquiry_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Viewings</span><strong>{{ platform_viewing_count }}</strong></article>
+      <article class="superadmin-dashboard__metric"><span>Applications</span><strong>{{ platform_application_count }}</strong></article>
+    </div>
+
+    <section class="superadmin-dashboard__activity" aria-labelledby="system-activity-heading">
+      <h2 id="system-activity-heading">Recent audited activity</h2>
+      <table>
+        <thead><tr><th scope="col">When</th><th scope="col">Performed by</th><th scope="col">Record</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          {% for entry in superadmin_recent_activity %}
+            <tr>
+              <td>{{ entry.action_time|date:"M j, Y H:i" }}</td>
+              <td>{{ entry.user.get_username }}</td>
+              <td>{{ entry.content_type.name|default:"System" }} · {{ entry.object_repr }}</td>
+              <td>{% if entry.is_addition %}Created{% elif entry.is_deletion %}Deleted{% else %}Updated{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">No audited actions have been recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </section>
+  {{ block.super }}
+{% endblock %}

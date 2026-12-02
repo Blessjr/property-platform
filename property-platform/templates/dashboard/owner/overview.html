@@ -1,0 +1,140 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="mb-6 flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-6 text-white shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-7">
+  <div>
+    <p class="text-sm text-emerald-100">Your listings, all in one place</p>
+    <h2 class="mt-1 text-xl font-semibold">Business overview</h2>
+    <p class="mt-1 text-sm text-emerald-50">Review property performance and stay on top of client requests.</p>
+  </div>
+  <a href="{% url 'dashboard:owner_listing_create' %}" class="inline-flex shrink-0 justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Create a listing</a>
+</div>
+
+<div class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-5">
+  <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <p class="text-3xl font-bold text-slate-900">{{ client_count }}</p><p class="mt-1 text-sm text-slate-500">{% if user.is_superuser %}Registered clients{% else %}Clients who inquired{% endif %}</p>
+  </div>
+  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <p class="text-3xl font-bold text-slate-900">{{ listing_count }}</p><p class="mt-1 text-sm text-slate-500">Total listings</p>
+  </a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <p class="text-3xl font-bold text-emerald-700">{{ published_count }}</p><p class="mt-1 text-sm text-slate-500">Published</p>
+  </a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <p class="text-3xl font-bold text-amber-600">{{ pending_count }}</p><p class="mt-1 text-sm text-slate-500">Awaiting review</p>
+  </a>
+  <a href="{% url 'dashboard:owner_inquiries' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <p class="text-3xl font-bold text-slate-900">{{ inquiry_count }}</p><p class="mt-1 text-sm text-slate-500">Guest inquiries</p>
+  </a>
+</div>
+
+<section class="mb-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="font-semibold text-slate-900">Recorded financial activity</h2>
+      <p class="mt-1 text-sm text-slate-500">Manual records of completed deals; not payment confirmations.</p>
+    </div>
+    <a href="{% url 'finance:owner_report' %}" class="text-sm font-semibold text-teal-800 hover:underline">View financial records</a>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2">
+    {% for summary in financial_summary %}
+      <div class="rounded-lg bg-slate-50 p-4">
+        <p class="text-sm font-semibold text-slate-800">{{ summary.currency }} · {{ summary.transaction_count }} completed deal{{ summary.transaction_count|pluralize }}</p>
+        <p class="mt-1 text-sm text-slate-600">Recorded deal amount: {{ summary.amount_total|money:summary.currency }}</p>
+        <p class="text-sm text-slate-600">Commission: {{ summary.commission_total|money:summary.currency }} · Expenses: {{ summary.expense_total|money:summary.currency }}</p>
+      </div>
+    {% empty %}
+      <p class="text-sm text-slate-500">No completed transactions have been recorded for your properties.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-semibold text-slate-900">Sale and rental listing activity</h2>
+      <p class="mt-1 text-sm text-slate-500">New listings created in each period; these are not confirmed sales or rental transactions.</p>
+    </div>
+    <form method="get" class="flex items-center gap-2">
+      <label for="activity-period" class="text-sm font-medium text-slate-600">View by</label>
+      <select id="activity-period" name="period" onchange="this.form.submit()" class="rounded-lg border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+        <option value="weekly" {% if activity_period == "weekly" %}selected{% endif %}>Weekly</option>
+        <option value="monthly" {% if activity_period == "monthly" %}selected{% endif %}>Monthly</option>
+        <option value="yearly" {% if activity_period == "yearly" %}selected{% endif %}>Yearly</option>
+      </select>
+      <noscript><button class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Update</button></noscript>
+    </form>
+  </div>
+  <div class="mt-5 flex flex-wrap gap-4 text-xs font-medium text-slate-600">
+    <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-emerald-600"></span>Sale listings</span>
+    <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-sm bg-sky-500"></span>Rental listings</span>
+    <span class="text-slate-400">{{ activity_total }} in this view</span>
+  </div>
+  <div class="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-12" role="img" aria-label="Sale and rental listings added over time">
+    {% for point in activity_points %}
+      <div class="flex min-w-0 flex-col items-center gap-2">
+        <div class="flex h-36 w-full items-end justify-center gap-1 border-b border-slate-100 px-1">
+          <span title="{{ point.sale }} sale listings" aria-label="{{ point.sale }} sale listings" class="w-2/5 rounded-t bg-emerald-600" style="height: {{ point.sale_height }}%"></span>
+          <span title="{{ point.rent }} rental listings" aria-label="{{ point.rent }} rental listings" class="w-2/5 rounded-t bg-sky-500" style="height: {{ point.rent_height }}%"></span>
+        </div>
+        <span class="truncate text-[10px] text-slate-500 sm:text-xs">{{ point.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="mb-6 grid gap-3 sm:grid-cols-2">
+  <a href="{% url 'appointments:incoming' %}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <span><span class="block font-semibold text-slate-900">Viewing requests</span><span class="text-sm text-slate-500">Requests waiting for your response</span></span>
+    <span class="text-2xl font-bold text-slate-900">{{ requested_visits }}</span>
+  </a>
+  <a href="{% url 'applications:incoming' %}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
+    <span><span class="block font-semibold text-slate-900">Active applications</span><span class="text-sm text-slate-500">Applications to review</span></span>
+    <span class="text-2xl font-bold text-slate-900">{{ active_applications }}</span>
+  </a>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="font-semibold text-slate-900">Recently updated listings</h2>
+      <a href="{% url 'dashboard:owner_listings' %}" class="text-sm font-medium text-emerald-700 hover:text-emerald-900">View all</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+      {% for listing in recent_listings %}
+        <div class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+          {% if listing.cover %}<img src="{{ listing.cover.image.url }}" alt="" class="h-12 w-16 rounded-lg object-cover">{% else %}<div class="h-12 w-16 rounded-lg bg-slate-100"></div>{% endif %}
+          <div class="min-w-0 flex-1">
+            <a href="{% url 'dashboard:owner_listing_edit' listing.pk %}" class="block truncate text-sm font-medium text-slate-900 hover:text-emerald-700">{{ listing.title }}</a>
+            <p class="text-xs text-slate-500">{{ listing.city }} · {{ listing.price|money:listing.currency }}</p>
+          </div>
+          {% include "components/status_badge.html" %}
+        </div>
+      {% empty %}
+        <div class="rounded-lg border border-dashed border-slate-300 p-5 text-center">
+          <p class="text-sm text-slate-500">No listings yet. Create one to start reaching clients.</p>
+          <a href="{% url 'dashboard:owner_listing_create' %}" class="mt-3 inline-flex rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Create your first listing</a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="font-semibold text-slate-900">Upcoming viewings</h2>
+      <a href="{% url 'appointments:incoming' %}" class="text-sm font-medium text-emerald-700 hover:text-emerald-900">View requests</a>
+    </div>
+    <div class="space-y-3">
+      {% for visit in upcoming_visits %}
+        <div class="rounded-lg bg-slate-50 p-3">
+          <p class="font-medium text-slate-900">{{ visit.listing.title }}</p>
+          <p class="mt-1 text-sm text-slate-600">{{ visit.scheduled_for|date:"D, d M Y · H:i" }}</p>
+          <p class="text-xs text-slate-500">{{ visit.client.get_short_name|default:visit.client.get_username }}</p>
+        </div>
+      {% empty %}
+        <p class="rounded-lg border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Confirmed viewings will appear here.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

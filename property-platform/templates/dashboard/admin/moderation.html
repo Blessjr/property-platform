@@ -1,0 +1,29 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="mb-4 flex flex-wrap gap-2 text-sm">
+  {% for status, n in status_counts.items %}<span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">{{ status }}: <b>{{ n }}</b></span>{% endfor %}
+  {% for role, n in user_counts.items %}<span class="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">{{ role|lower }}s: <b>{{ n }}</b></span>{% endfor %}
+</div>
+<h2 class="mb-2 font-semibold">Waiting for review ({{ listings|length }})</h2>
+<div class="space-y-3">
+  {% for listing in listings %}
+  <div class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <a href="{{ listing.get_absolute_url }}" class="font-medium hover:underline">{{ listing.title }}</a>
+        <p class="text-sm text-slate-500">{{ listing.get_category_display }} · {{ listing.get_listing_type_display }} · {{ listing.city }} · {{ listing.price|money:listing.currency }} · by {{ listing.owner.get_username }}</p>
+      </div>
+      <form method="post" action="{% url 'dashboard:listing_status' listing.pk %}" class="flex gap-2 text-sm">{% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'dashboard:moderation' %}">
+        <button name="action" value="approve" class="rounded bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700">Approve</button>
+        <button name="action" value="reject" class="rounded bg-red-600 px-3 py-1.5 text-white hover:bg-red-700">Reject</button>
+      </form>
+    </div>
+    {% if listing.flags %}
+      <ul class="mt-2 list-disc pl-5 text-sm text-amber-800">{% for f in listing.flags %}<li>{{ f }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  {% empty %}<p class="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">The review queue is clear.</p>{% endfor %}
+</div>
+{% endblock %}

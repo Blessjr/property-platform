@@ -1,0 +1,170 @@
+/* Django admin theme — professional UAE navy + gold, responsive. */
+:root {
+  --primary: #214f9a;
+  --secondary: #1c3f7d;
+  --accent: #d4af37;
+  --header-bg: #0c1c36;
+  --header-color: #fff;
+  --header-branding-color: #d4af37;
+  --header-link-color: #dce8f7;
+  --breadcrumbs-bg: #1c3f7d;
+  --breadcrumbs-fg: #dce8f7;
+  --breadcrumbs-link-fg: #fff;
+  --link-fg: #214f9a;
+  --link-hover-color: #1c3f7d;
+  --link-selected-fg: #1c3f7d;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(33 79 154 / 8%), transparent 34rem),
+    radial-gradient(ellipse at 90% 15%, rgb(212 175 55 / 6%), transparent 36rem),
+    #f8fafc;
+}
+
+#header {
+  background: #0c1c36;
+}
+
+#branding h1,
+#branding h1 a {
+  color: var(--header-branding-color);
+}
+
+#header a:link,
+#header a:visited {
+  color: var(--header-link-color);
+}
+
+div.breadcrumbs {
+  background: #1c3f7d;
+}
+
+.module,
+.dashboard .module,
+#content-main .module,
+#content-related {
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 85%);
+  box-shadow: 0 12px 36px rgb(15 23 42 / 7%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  background: #214f9a;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+a.button:hover {
+  background: #1c3f7d;
+}
+
+.superadmin-dashboard {
+  margin-bottom: 24px;
+}
+
+.superadmin-dashboard__intro {
+  margin: 0 0 16px;
+  padding: 20px 24px;
+  border: 1px solid rgb(244 223 164 / 60%);
+  border-radius: 16px;
+  background: linear-gradient(125deg, rgb(12 28 54 / 96%), rgb(33 79 154 / 85%));
+  box-shadow: 0 12px 36px rgb(15 23 42 / 12%);
+  color: #fff;
+}
+
+.superadmin-dashboard__intro h1 {
+  margin: 0 0 6px;
+  color: #d4af37;
+  font-size: 1.55rem;
+}
+
+.superadmin-dashboard__intro p {
+  margin: 0;
+  color: #dce8f7;
+}
+
+.superadmin-dashboard__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.superadmin-dashboard__metric,
+.superadmin-dashboard__activity {
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 78%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 82%);
+  box-shadow: 0 10px 28px rgb(15 23 42 / 6%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.superadmin-dashboard__metric span {
+  display: block;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.superadmin-dashboard__metric strong {
+  display: block;
+  margin-top: 6px;
+  color: #1c3f7d;
+  font-size: 1.75rem;
+}
+
+.superadmin-dashboard__activity {
+  margin-bottom: 18px;
+}
+
+.superadmin-dashboard__activity h2 {
+  margin: 0 0 12px;
+  color: #1c3f7d;
+  font-size: 1.1rem;
+}
+
+.superadmin-dashboard__activity table {
+  width: 100%;
+}
+
+.superadmin-dashboard__activity th,
+.superadmin-dashboard__activity td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.superadmin-dashboard__activity td:last-child {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  #header {
+    padding: 10px 12px;
+  }
+
+  #user-tools {
+    float: none;
+    padding-top: 8px;
+  }
+
+  .superadmin-dashboard__activity {
+    overflow-x: auto;
+  }
+
+  .superadmin-dashboard__activity table {
+    min-width: 34rem;
+  }
+}

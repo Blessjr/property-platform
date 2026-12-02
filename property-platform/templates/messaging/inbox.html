@@ -1,0 +1,16 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<p class="mb-4 text-sm text-slate-600">Every enquiry becomes a conversation with the owner. Open a property and use “Send a message” to start one.</p>
+<div class="space-y-2">
+  {% for c in conversations %}
+    <a href="{% url 'messaging:thread' c.pk %}" class="flex items-center justify-between gap-3 rounded-lg bg-white p-3 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-400">
+      <div class="min-w-0">
+        <p class="truncate font-medium">{{ c.other_name }}{% if c.unread %}{% include "components/badge.html" with count=c.unread %}{% endif %}</p>
+        <p class="truncate text-sm text-slate-500">{{ c.listing.title }}</p>
+        <p class="truncate text-sm {% if c.unread %}font-semibold text-slate-800{% else %}text-slate-500{% endif %}">{{ c.last_body|default:"" }}</p>
+      </div>
+      <span class="shrink-0 text-xs text-slate-400">{{ c.last_at|date:"d M H:i" }}</span>
+    </a>
+  {% empty %}<p class="text-slate-500">No conversations yet.</p>{% endfor %}
+</div>
+{% endblock %}

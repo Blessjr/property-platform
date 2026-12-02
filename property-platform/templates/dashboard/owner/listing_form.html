@@ -1,0 +1,100 @@
+﻿{% extends "layouts/dashboard.html" %}
+{% load static i18n %}
+
+{% block head %}<link rel="stylesheet" href="{% static 'leaflet.css' %}">{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" id="listing-form" data-describe-url="{% url 'assistant:describe' %}" class="space-y-6">
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="rounded bg-red-100 px-3 py-2 text-sm text-red-800">{{ e }}</p>{% endfor %}
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <h2 class="mb-3 text-base font-semibold text-slate-900">Basics</h2>
+    <div class="grid gap-3 md:grid-cols-2">
+      {% include "components/form_field.html" with field=form.title wrapper_class="md:col-span-2" %}
+      {% include "components/form_field.html" with field=form.category wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.listing_type wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.price wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.currency wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.rent_period wrapper_class="" %}
+      {% if form.owner %}{% include "components/form_field.html" with field=form.owner wrapper_class="md:col-span-2" %}{% endif %}
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Prices are in United Arab Emirates Dirham (AED) by default. Rent in Dubai is usually annual.</p>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <h2 class="mb-3 text-base font-semibold text-slate-900">Details <span class="text-xs font-normal text-slate-500">(fill what applies)</span></h2>
+    <div class="grid gap-3 md:grid-cols-3">
+      {% include "components/form_field.html" with field=form.bedrooms wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.bathrooms wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.area_m2 wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.year wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.mileage wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.brand wrapper_class="" %}
+    </div>
+    <p class="mt-3 text-xs font-semibold text-slate-500">Car spare parts (optional)</p>
+    <div class="mt-1 grid gap-3 md:grid-cols-3">
+      {% include "components/form_field.html" with field=form.part_number wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.compatible_with wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.condition wrapper_class="" %}
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-2 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900">Description</h2>
+      <button type="button" id="ai-describe" class="rounded-md border px-3 py-1 text-xs hover:bg-slate-100">Suggest from details</button>
+    </div>
+    {% include "components/form_field.html" with field=form.description wrapper_class="" %}
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <h2 class="mb-1 text-base font-semibold text-slate-900">Location details</h2>
+    <p class="mb-3 text-sm text-slate-500">Set the property country, city, and any neighborhood or address details.</p>
+    <div class="grid gap-3 md:grid-cols-2">
+      {% include "components/form_field.html" with field=form.country wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.city wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.region wrapper_class="" %}
+      {% include "components/form_field.html" with field=form.address wrapper_class="md:col-span-2" %}
+    </div>
+    <div class="mt-4">
+      <p class="mb-2 text-sm font-medium text-slate-700">Property map pin</p>
+      <p class="mb-3 text-xs leading-5 text-slate-500">Click the map to add a pin, then drag it to adjust. The exact pin stays private unless you explicitly choose to share it.</p>
+      {{ form.latitude }}{{ form.longitude }}
+      <div data-property-map data-property-pin-picker data-map-data-id="property-pin-empty-data"
+           data-latitude-input="{{ form.latitude.id_for_label }}" data-longitude-input="{{ form.longitude.id_for_label }}"
+           role="application" aria-label="Choose the property location on a map" class="property-map"></div>
+      <button type="button" data-map-clear-pin class="mt-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Clear map pin</button>
+      {% for error in form.latitude.errors %}<p class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+      {% for error in form.longitude.errors %}<p class="mt-2 text-sm text-red-700">{{ error }}</p>{% endfor %}
+      <div class="mt-3">{% include "components/form_field.html" with field=form.exact_location_public wrapper_class="" %}</div>
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <h2 class="mb-1 text-base font-semibold text-slate-900">Photos <span class="text-xs font-normal text-slate-500">(up to {{ max_images }}, 5 MB each; first photo is the cover)</span></h2>
+    <p class="mb-3 text-xs text-slate-500">JPEG, PNG or WebP. Add a clear cover image first. You can reorder, set a cover and add alt text after saving.</p>
+    {% include "components/form_field.html" with field=form.images wrapper_class="" %}
+  </section>
+
+  <div class="flex flex-wrap gap-3">
+    {% if object.status == 'PUBLISHED' %}
+      <button name="action" value="draft" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100">Save changes</button>
+    {% else %}
+      <button name="action" value="draft" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100">Save draft</button>
+    {% endif %}
+    <button name="action" value="publish" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">{% if object.status == 'PUBLISHED' %}Save &amp; keep published{% else %}Publish listing{% endif %}</button>
+  </div>
+</form>
+
+{% if object.pk %}
+  {% include "components/image_manager.html" with listing=object images=object.images.all %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'leaflet.js' %}"></script>
+<script type="application/json" id="property-pin-empty-data">[]</script>
+<script src="{% static 'js/modules/property-map.js' %}"></script>
+<script src="{% static 'js/modules/listing-form.js' %}"></script>
+{% endblock %}
