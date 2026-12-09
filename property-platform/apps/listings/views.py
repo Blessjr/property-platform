@@ -20,6 +20,15 @@ from .services.search import search
 from .services.suggestions import recently_searched, recently_viewed, record_recently_searched, record_recently_viewed, search_suggestions
 
 
+
+
+def _active_banners():
+    try:
+        from apps.promotions.models import Promotion
+        return [p for p in Promotion.objects.filter(type=Promotion.Type.BANNER, status=Promotion.Status.ACTIVE) if p.is_active][:3]
+    except Exception:  # noqa: BLE001
+        return []
+
 def listing_list(request):
     """Public homepage and searchable property listing."""
     published = Listing.objects.published()
@@ -40,6 +49,7 @@ def listing_list(request):
             "approved_reviews": Review.objects.filter(status=Review.Status.APPROVED).select_related("user")[:3],
             "recently_viewed": recently_viewed(request, limit=4),
             "recently_searched": recently_searched(request, limit=6),
+            "promotional_banners": _active_banners(),
         },
     )
 

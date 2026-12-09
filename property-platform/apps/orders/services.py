@@ -192,6 +192,16 @@ def checkout(request, *, delivery_address="", delivery_city="Dubai", delivery_co
             currency=listing.currency or currency,
         )
         _reduce_stock(listing, line["quantity"], user, order)
+    order.recompute_totals(save=False)
+    # Apply the best matching active discount promotion (recorded `order.promotion_code`).
+    try:
+        from apps.promotions.services import discount_amount
+
+        order.discount = discount_amount(order.subtotal + order.shipping, listing0, user)
+        if order.discount:
+            order.promotion_code = order.promotion_code or "ACTIVE_DISCOUNT"
+    except Exception:  # noqa: BLE001
+        order.discount = order.discount or Decimal("0")
     order.recompute_totals()
     cart_clear(request)
     return order
@@ -263,6 +273,12 @@ def advance(order, action, user, note=""):
         order.payment_status = PS.PAID
         order.status = S.PAID
         Payment.objects.create(order=order, amount=order.total, currency=order.currency, status=Payment.Status.PAID, recorded_by=user)
+        try:
+            from apps.promotions.services import commission_for
+
+            commission_for(order)
+        except Exception:  # noqa: BLE001
+            pass
     elif action == "dispatch":
         order.status = S.SHIPPED
         order.delivery_status = DS.DISPATCHED

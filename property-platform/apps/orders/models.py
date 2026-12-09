@@ -74,9 +74,12 @@ class Order(TimeStampedModel):
 
     def recompute_totals(self, save=True):
         subtotal = sum((item.line_total for item in self.items.all()), Decimal("0"))
-x
+        self.subtotal = subtotal
+        shipping = self.shipping or Decimal("0")
+        discount = min(self.discount or Decimal("0"), subtotal + shipping)
+        self.total = max(Decimal("0"), subtotal + shipping - discount)
         if save:
-            self.save(update_fields=['subtotal', 'total', 'updated_at'])
+            self.save(update_fields=["subtotal", "total", "updated_at"])
 
 
 class OrderItem(models.Model):

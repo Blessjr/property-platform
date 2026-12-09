@@ -45,15 +45,29 @@ Clients can submit/edit one review per category → **pending → approved** (`/
 Real royalty-free photos; `ListingImage` `position` + `alt_text`; **set cover / reorder / alt-text / remove**; owner + admin + superadmin; `apps.listings.services.images`. Up to 10, ≤5MB.
 
 ## Quick start (development)
+Create and activate the virtual environment with the commands for your shell:
+
 ```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate
+```
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Then run the remaining setup commands:
+```shell
 pip install -r requirements.txt
 python manage.py migrate
-python scripts/seed_demo_data.py                        # Dubai demo + real photos (dev only)
+python scripts/seed_demo_data.py
 python manage.py setup_admin --username you --email you@example.com
-python manage.py runserver                              # http://127.0.0.1:8000
-npm install && npm run css:build                        # Tailwind
+python manage.py runserver
+npm install
+npm run css:build
 ```
+The development server is available at http://127.0.0.1:8000. Demo data includes Dubai listings and photos (development only).
 Compiled `static/css/output.css` included. Arabic `.po`→`.mo`: `python tools/msgfmt.py locale/ar/LC_MESSAGES/django.po` (pure-Python). Demo `admin`/`owner`/`website_admin`/`client`, password `demo12345!`, **dev only**.
 
 ## Localisation & legal

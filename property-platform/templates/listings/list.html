@@ -60,6 +60,15 @@
   </div>
 </section>
 
+<!-- Promotional banners -->
+{% if promotional_banners %}
+<section class="mt-8 space-y-3">
+  {% for promo in promotional_banners %}
+  <div class="rounded-2xl border border-gold-200 bg-gold-50 p-4 shadow-sm"><p class="font-semibold text-brand-900">{{ promo.title }}</p><p class="mt-1 text-sm text-slate-600">{{ promo.note }}</p></div>
+  {% endfor %}
+</section>
+{% endif %}
+
 <!-- Stats -->
 <section class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
   <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800">{{ published_count }}</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Published listings" %}</p></div>

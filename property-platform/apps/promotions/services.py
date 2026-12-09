@@ -61,3 +61,37 @@ def mark_commission_paid(commission):
     commission.status = Commission.Status.PAID
     commission.save(update_fields=["status", "updated_at"])
     return commission
+
+
+def discount_amount(subtotal, listing=None, user=None, query=""):
+    """Best matching active `DISCOUNT` promotion percent applied to `subtotal`. Returns AED/listing-currency amount."""
+    subtotal = Decimal(str(subtotal or 0))
+    if subtotal <= 0:
+        return Decimal("0")
+    qs = Promotion.objects.filter(type=Promotion.Type.DISCOUNT, status=Promotion.Status.ACTIVE)
+    best = Decimal("0")
+    for promo in qs:
+        if not promo.is_active:
+            continue
+        if promo.listing_id and listing is not None and promo.listing_id != listing.pk:
+            continue
+        if promo.listing_id and listing is None:
+            continue
+        pct = promo.discount_percent or Decimal("0")
+        if pct > best:
+            best = pct
+    best = max(Decimal("0"), min(best, Decimal("100")))
+    return (subtotal * best / Decimal("100")).quantize(Decimal("0.01"))
+
+
+def campaign_spend(promotion, amount):
+    promotion.spent = (promotion.spent or Decimal("0")) + Decimal(str(amount))
+    promotion.save(update_fields=["spent", "updated_at"])
+    return promotion
+
+
+def within_budget(promotion, amount):
+    amount = Decimal(str(amount or 0))
+    if not promotion.budget or promotion.budget <= 0:
+        return True
+    return (promotion.spent or Decimal("0")) + amount <= promotion.budget
