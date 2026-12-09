@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     "apps.appointments",
     "apps.applications",
     "apps.finance",
+    "apps.orders",
+    "apps.disputes",
+    "apps.team",
 ]
 
 MIDDLEWARE = [
@@ -106,7 +109,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalisation
 # United Arab Emirates: English (default) + Arabic (official), Arabic served with RTL layout.
 LANGUAGE_CODE = "en"
-LANGUAGES = [("en", "English"), ("ar", "العربية")]
+LANGUAGES = [("en", "English"), ("ar", "العربية"), ("fr", "Français")]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "Asia/Dubai")
 USE_I18N = True

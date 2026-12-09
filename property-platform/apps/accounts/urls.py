@@ -11,6 +11,7 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path("register/", views.register, name="register"),
     path("profile/", views.profile, name="profile"),
+    path("verification/", views.verification, name="verification"),
     path("password/", views.SitePasswordChangeView.as_view(), name="password_change"),
     # Password recovery (UAE professional-standard self-service reset).
     path(

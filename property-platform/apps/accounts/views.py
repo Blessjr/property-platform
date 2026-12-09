@@ -76,10 +76,7 @@ def register(request):
 def profile(request):
     user_form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user, prefix="u")
     owner_profile = OwnerProfile.objects.filter(user=request.user).first() if request.user.is_owner else None
-    owner_form = (
-        OwnerProfileForm(request.POST or None, request.FILES or None, instance=owner_profile, prefix="o")
-        if owner_profile else None
-    )
+    owner_form = OwnerProfileForm(request.POST or None, request.FILES or None, instance=owner_profile, prefix="o") if owner_profile else None
     if request.method == "POST":
         forms_ok = user_form.is_valid() and (owner_form is None or owner_form.is_valid())
         if forms_ok:
@@ -89,3 +86,37 @@ def profile(request):
             messages.success(request, "Profile updated.")
             return redirect("accounts:profile")
     return render(request, "accounts/profile.html", {"user_form": user_form, "owner_form": owner_form, "page_title": "My profile"})
+
+
+# ------------------------------- verification center -------------------------------
+@login_required
+def verification(request):
+    from .models import VerificationRequest
+
+    if request.method == "POST":
+        scope = request.POST.get("scope") or VerificationRequest.Scope.IDENTITY
+        doc_type = request.POST.get("doc_type") or VerificationRequest.DocType.OTHER
+        note = (request.POST.get("note") or "").strip()[:500]
+        document = request.FILES.get("document")
+        req = VerificationRequest.objects.create(
+            user=request.user, scope=scope, doc_type=doc_type, note=note, status=VerificationRequest.Status.PENDING
+        )
+        if document:
+            # validate size <= 5MB
+            if document.size > 5 * 1024 * 1024:
+                req.delete()
+                messages.error(request, "Document must be 5 MB or smaller.")
+                return redirect("accounts:verification")
+            req.document.save(document.name, document, save=True)
+        messages.success(request, "Verification request submitted.")
+        return redirect("accounts:verification")
+    return render(
+        request,
+        "accounts/verification.html",
+        {
+            "page_title": "Verification",
+            "scope_choices": VerificationRequest.Scope.choices,
+            "doc_choices": VerificationRequest.DocType.choices,
+            "requests": VerificationRequest.objects.filter(user=request.user),
+        },
+    )

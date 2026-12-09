@@ -9,9 +9,7 @@ from apps.core.middleware import BrowserTimezoneMiddleware
 def test_browser_timezone_is_active_for_request_and_deactivated_afterward():
     request = RequestFactory().get("/")
     request.COOKIES["browser_timezone"] = "America/New_York"
-    middleware = BrowserTimezoneMiddleware(
-        lambda req: HttpResponse(timezone.get_current_timezone_name())
-    )
+    middleware = BrowserTimezoneMiddleware(lambda req: HttpResponse(timezone.get_current_timezone_name()))
 
     response = middleware(request)
 
@@ -23,9 +21,7 @@ def test_browser_timezone_is_active_for_request_and_deactivated_afterward():
 def test_invalid_browser_timezone_uses_configured_default():
     request = RequestFactory().get("/")
     request.COOKIES["browser_timezone"] = "Invalid/Timezone"
-    middleware = BrowserTimezoneMiddleware(
-        lambda req: HttpResponse(timezone.get_current_timezone_name())
-    )
+    middleware = BrowserTimezoneMiddleware(lambda req: HttpResponse(timezone.get_current_timezone_name()))
 
     response = middleware(request)
 

@@ -1,4 +1,5 @@
 """Thin wrapper around the Claude API. Returns None whenever AI is unavailable so callers fall back."""
+
 import logging
 from pathlib import Path
 

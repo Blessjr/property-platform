@@ -4,6 +4,7 @@ Used by owner and platform-admin (Website Admin / Superadmin) workspaces to
 reorder photos, choose a cover image, set alt text, and delete images. All
 operations are scoped to listings the user may manage.
 """
+
 from __future__ import annotations
 
 from django.core.exceptions import PermissionDenied

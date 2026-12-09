@@ -6,10 +6,19 @@ from apps.listings.models import Listing
 
 def payload(**over):
     data = {
-        "title": "Nice flat", "description": "A bright two bedroom flat close to the market.",
-        "category": "APARTMENT", "listing_type": "RENT", "price": "150000", "currency": "XAF",
-        "rent_period": "month", "address": "Rue 1", "city": "Yaoundé", "region": "Centre", "country": "CM",
-        "bedrooms": "2", "action": "publish",
+        "title": "Nice flat",
+        "description": "A bright two bedroom flat close to the market.",
+        "category": "APARTMENT",
+        "listing_type": "RENT",
+        "price": "150000",
+        "currency": "XAF",
+        "rent_period": "month",
+        "address": "Rue 1",
+        "city": "Yaoundé",
+        "region": "Centre",
+        "country": "CM",
+        "bedrooms": "2",
+        "action": "publish",
     }
     data.update(over)
     return data
@@ -56,15 +65,14 @@ def test_save_draft(client, owner):
 
 def test_non_image_upload_rejected(client, owner):
     from django.core.files.uploadedfile import SimpleUploadedFile
+
     client.force_login(owner)
     fake = SimpleUploadedFile("x.png", b"not an image", content_type="image/png")
     res = client.post(reverse("dashboard:owner_listing_create"), payload(images=[fake]))
     assert res.status_code == 200 and not Listing.objects.exists()
 
 
-def test_owners_are_scoped_but_website_admins_can_manage_platform_listings(
-    client, owner, other_owner, admin_user, make_listing
-):
+def test_owners_are_scoped_but_website_admins_can_manage_platform_listings(client, owner, other_owner, admin_user, make_listing):
     listing = make_listing()
     client.force_login(other_owner)
     assert client.get(reverse("dashboard:owner_listing_edit", args=[listing.pk])).status_code == 404
@@ -99,6 +107,7 @@ def test_owner_can_approve_via_post(client, owner, make_listing):
 
 def test_social_links_crud(client, owner):
     from apps.social.models import SocialLink
+
     client.force_login(owner)
     client.post(reverse("dashboard:owner_social"), {"platform": "WHATSAPP", "value": "+237 655 001 122", "is_primary": "on"})
     client.post(reverse("dashboard:owner_social"), {"platform": "WHATSAPP", "value": "+237 677 000 111"})  # update
@@ -110,6 +119,7 @@ def test_social_links_crud(client, owner):
 
 def test_social_link_delete_is_owner_scoped(client, owner, other_owner):
     from apps.social.models import SocialLink
+
     link = SocialLink.objects.create(owner=other_owner.owner_profile, platform="PHONE", value="+237655001122")
     client.force_login(owner)
     assert client.post(reverse("dashboard:owner_social_delete", args=[link.pk])).status_code == 404

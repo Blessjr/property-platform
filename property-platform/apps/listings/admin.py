@@ -29,6 +29,7 @@ class ListingAdmin(admin.ModelAdmin):
 
 admin.site.register(Favorite)
 
+
 @admin.register(ListingImage)
 class ListingImageAdmin(admin.ModelAdmin):
     list_display = ("listing", "image", "position", "alt_text")

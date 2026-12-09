@@ -26,12 +26,16 @@ class OwnerFinancialReportView(OwnerFinanceRequiredMixin, PageTitleMixin, Templa
         context = super().get_context_data(**kwargs)
         records = FinancialRecord.objects.filter(owner=self.request.user).select_related("listing")
         context["financial_records"] = Paginator(records, 50).get_page(self.request.GET.get("page"))
-        context["financial_summary"] = records.values("currency").annotate(
-            transaction_count=Count("pk"),
-            amount_total=Sum("amount"),
-            commission_total=Sum("commission"),
-            expense_total=Sum("expenses"),
-        ).order_by("currency")
+        context["financial_summary"] = (
+            records.values("currency")
+            .annotate(
+                transaction_count=Count("pk"),
+                amount_total=Sum("amount"),
+                commission_total=Sum("commission"),
+                expense_total=Sum("expenses"),
+            )
+            .order_by("currency")
+        )
         return context
 
 
@@ -66,16 +70,24 @@ class FinancialOverviewView(AdminRequiredMixin, PageTitleMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         records = FinancialRecord.objects.all().select_related("owner", "listing", "recorded_by")
         if self.request.user.is_superuser:
-            context["financial_summary"] = records.values("currency").annotate(
-                transaction_count=Count("pk"),
-                amount_total=Sum("amount"),
-                commission_total=Sum("commission"),
-                expense_total=Sum("expenses"),
-            ).order_by("currency")
+            context["financial_summary"] = (
+                records.values("currency")
+                .annotate(
+                    transaction_count=Count("pk"),
+                    amount_total=Sum("amount"),
+                    commission_total=Sum("commission"),
+                    expense_total=Sum("expenses"),
+                )
+                .order_by("currency")
+            )
             context["financial_records"] = Paginator(records, 50).get_page(self.request.GET.get("page"))
         else:
-            context["financial_summary"] = records.values("currency").annotate(
-                transaction_count=Count("pk"),
-                amount_total=Sum("amount"),
-            ).order_by("currency")
+            context["financial_summary"] = (
+                records.values("currency")
+                .annotate(
+                    transaction_count=Count("pk"),
+                    amount_total=Sum("amount"),
+                )
+                .order_by("currency")
+            )
         return context

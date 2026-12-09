@@ -18,9 +18,7 @@ class AdminRequiredMixin(UserPassesTestMixin):
 class ListingManagerRequiredMixin(UserPassesTestMixin):
     def test_func(self):
         user = self.request.user
-        return user.is_authenticated and (
-            user.is_owner or user.is_website_admin or user.is_superuser
-        )
+        return user.is_authenticated and (user.is_owner or user.is_website_admin or user.is_superuser)
 
 
 class PlatformOwnerRequiredMixin(UserPassesTestMixin):

@@ -26,14 +26,19 @@ def overview(request):
     user = request.user
     upcoming = (
         Appointment.objects.filter(client=user, status=Appointment.Status.CONFIRMED, scheduled_for__gte=timezone.now())
-        .select_related("listing").order_by("scheduled_for")
+        .select_related("listing")
+        .order_by("scheduled_for")
     )
-    return render(request, "dashboard/client/overview.html", {
-        "page_title": f"Welcome, {user.get_short_name() or user.get_username()}",
-        "saved_count": Favorite.objects.filter(user=user).count(),
-        "conversation_count": conversations_for(user).filter(client=user).count(),
-        "open_visits": Appointment.objects.filter(client=user, status__in=Appointment.OPEN_STATUSES).count(),
-        "next_visit": upcoming.first(),
-        "open_applications": Application.objects.filter(applicant=user, status__in=Application.ACTIVE_STATUSES).count(),
-        "recent_notifications": Notification.objects.filter(user=user)[:5],
-    })
+    return render(
+        request,
+        "dashboard/client/overview.html",
+        {
+            "page_title": f"Welcome, {user.get_short_name() or user.get_username()}",
+            "saved_count": Favorite.objects.filter(user=user).count(),
+            "conversation_count": conversations_for(user).filter(client=user).count(),
+            "open_visits": Appointment.objects.filter(client=user, status__in=Appointment.OPEN_STATUSES).count(),
+            "next_visit": upcoming.first(),
+            "open_applications": Application.objects.filter(applicant=user, status__in=Application.ACTIVE_STATUSES).count(),
+            "recent_notifications": Notification.objects.filter(user=user)[:5],
+        },
+    )

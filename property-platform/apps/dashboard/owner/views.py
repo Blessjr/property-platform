@@ -54,27 +54,32 @@ class OwnerOverview(OwnerRequiredMixin, PageTitleMixin, TemplateView):
         ctx["pending_count"] = listings.filter(status=Listing.Status.PENDING).count()
         ctx["draft_count"] = listings.filter(status=Listing.Status.DRAFT).count()
         ctx["inquiry_count"] = Inquiry.objects.filter(listing__in=listings).count()
-        ctx["requested_visits"] = Appointment.objects.filter(
-            listing__in=listings, status=Appointment.Status.REQUESTED
-        ).count()
+        ctx["requested_visits"] = Appointment.objects.filter(listing__in=listings, status=Appointment.Status.REQUESTED).count()
         ctx["active_applications"] = Application.objects.filter(
             listing__in=listings, status__in=(Application.Status.SUBMITTED, Application.Status.REVIEW)
         ).count()
         if self.request.user.is_owner:
-            ctx["financial_summary"] = FinancialRecord.objects.filter(owner=self.request.user).values(
-                "currency"
-            ).annotate(
-                transaction_count=Count("pk"),
-                amount_total=Sum("amount"),
-                commission_total=Sum("commission"),
-                expense_total=Sum("expenses"),
-            ).order_by("currency")
+            ctx["financial_summary"] = (
+                FinancialRecord.objects.filter(owner=self.request.user)
+                .values("currency")
+                .annotate(
+                    transaction_count=Count("pk"),
+                    amount_total=Sum("amount"),
+                    commission_total=Sum("commission"),
+                    expense_total=Sum("expenses"),
+                )
+                .order_by("currency")
+            )
         ctx["recent_listings"] = listings.select_related("owner").prefetch_related("images").order_by("-updated_at")[:5]
-        ctx["upcoming_visits"] = Appointment.objects.filter(
-            listing__in=listings,
-            status=Appointment.Status.CONFIRMED,
-            scheduled_for__gte=timezone.now(),
-        ).select_related("listing").order_by("scheduled_for")[:5]
+        ctx["upcoming_visits"] = (
+            Appointment.objects.filter(
+                listing__in=listings,
+                status=Appointment.Status.CONFIRMED,
+                scheduled_for__gte=timezone.now(),
+            )
+            .select_related("listing")
+            .order_by("scheduled_for")[:5]
+        )
         ctx.update(self._listing_activity())
         return ctx
 
@@ -123,13 +128,15 @@ class OwnerOverview(OwnerRequiredMixin, PageTitleMixin, TemplateView):
         for period_start in starts:
             sale = counts.get((period_start, Listing.Type.SALE), 0)
             rent = counts.get((period_start, Listing.Type.RENT), 0)
-            points.append({
-                "label": period_start.strftime(label_format),
-                "sale": sale,
-                "rent": rent,
-                "sale_height": round(sale / max_count * 100) if max_count else 0,
-                "rent_height": round(rent / max_count * 100) if max_count else 0,
-            })
+            points.append(
+                {
+                    "label": period_start.strftime(label_format),
+                    "sale": sale,
+                    "rent": rent,
+                    "sale_height": round(sale / max_count * 100) if max_count else 0,
+                    "rent_height": round(rent / max_count * 100) if max_count else 0,
+                }
+            )
         return {
             "activity_period": selected_period,
             "activity_points": points,
@@ -143,9 +150,7 @@ class UserManagementView(AdminRequiredMixin, PageTitleMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["managed_users"] = User.objects.filter(
-            role__in=(User.Role.CLIENT, User.Role.OWNER)
-        ).order_by("role", "username")
+        ctx["managed_users"] = User.objects.filter(role__in=(User.Role.CLIENT, User.Role.OWNER)).order_by("role", "username")
         ctx["client_count"] = User.objects.filter(role=User.Role.CLIENT).count()
         return ctx
 
@@ -356,7 +361,8 @@ class ListingStatusView(ListingManagerRequiredMixin, View):
             if action in ("approve", "reject") and listing.owner_id != request.user.pk:
                 approved = action == "approve"
                 notify(
-                    listing.owner, Notification.Kind.LISTING,
+                    listing.owner,
+                    Notification.Kind.LISTING,
                     f"Your listing was {'approved' if approved else 'rejected'}: {listing.title}",
                     "It is now visible to clients." if approved else "Edit it and submit again.",
                     url=listing.get_absolute_url() if approved else reverse("dashboard:owner_listing_edit", args=[listing.pk]),
@@ -375,9 +381,7 @@ class SocialLinksView(OwnerRequiredMixin, PageTitleMixin, TemplateView):
     page_title = "Contact channels"
 
     def _profile(self):
-        profile, _ = OwnerProfile.objects.get_or_create(
-            user=self.request.user, defaults={"display_name": self.request.user.get_username()}
-        )
+        profile, _ = OwnerProfile.objects.get_or_create(user=self.request.user, defaults={"display_name": self.request.user.get_username()})
         return profile
 
     def get_context_data(self, **kwargs):

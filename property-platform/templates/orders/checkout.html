@@ -1,0 +1,20 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+  <a href="{% url 'orders:cart' %}" class="text-sm font-semibold text-emerald-700 hover:underline">← Back to cart</a>
+  <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <h2 class="text-lg font-semibold text-slate-900">Delivery details</h2>
+    <p class="mt-1 text-sm text-slate-500">Total <strong>{{ cart.subtotal|money:"AED" }}</strong></p>
+    <form method="post" class="mt-5 space-y-4">{% csrf_token %}
+      <div><label class="mb-1 block text-sm font-medium text-slate-700">Delivery address</label><input name="delivery_address" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div><label class="mb-1 block text-sm font-medium text-slate-700">City</label><input name="delivery_city" value="Dubai" maxlength="100" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+        <div><label class="mb-1 block text-sm font-medium text-slate-700">Country</label><input name="delivery_country" value="AE" maxlength="2" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"></div>
+      </div>
+      <div><label class="mb-1 block text-sm font-medium text-slate-700">Notes</label><textarea name="notes" rows="3" maxlength="500" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm"></textarea></div>
+      <button class="w-full rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Place order</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

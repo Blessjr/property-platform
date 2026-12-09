@@ -32,8 +32,12 @@ def submit(
         listing=listing, applicant=applicant, message=message, amount=amount, move_in_date=move_in_date, occupants=occupants
     )
     notify(
-        listing.owner, Notification.Kind.APPLICATION, f"{application.kind_label}: {listing.title}",
-        f"From {applicant.get_username()}.", url=reverse("applications:incoming"), email=True,
+        listing.owner,
+        Notification.Kind.APPLICATION,
+        f"{application.kind_label}: {listing.title}",
+        f"From {applicant.get_username()}.",
+        url=reverse("applications:incoming"),
+        email=True,
     )
     return application
 
@@ -67,9 +71,20 @@ def change(application: Application, action: str, user: User, owner_note: str = 
     application.save(update_fields=["status", "owner_note", "updated_at"])
 
     if is_applicant:
-        notify(application.listing.owner, Notification.Kind.APPLICATION, f"Application withdrawn: {application.listing.title}",
-               f"{user.get_username()} withdrew their application.", url=reverse("applications:incoming"))
+        notify(
+            application.listing.owner,
+            Notification.Kind.APPLICATION,
+            f"Application withdrawn: {application.listing.title}",
+            f"{user.get_username()} withdrew their application.",
+            url=reverse("applications:incoming"),
+        )
     else:
-        notify(application.applicant, Notification.Kind.APPLICATION, f"{application.kind_label} {target.label.lower()}: {application.listing.title}",
-               application.owner_note, url=reverse("applications:mine"), email=True)
+        notify(
+            application.applicant,
+            Notification.Kind.APPLICATION,
+            f"{application.kind_label} {target.label.lower()}: {application.listing.title}",
+            application.owner_note,
+            url=reverse("applications:mine"),
+            email=True,
+        )
     return application

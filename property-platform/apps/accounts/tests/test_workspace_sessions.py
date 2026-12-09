@@ -14,18 +14,30 @@ def _csrf_token(response):
 
 @pytest.mark.django_db
 def test_role_sessions_are_independent_on_one_host(client, client_user, owner, admin_user):
-    client_response = client.post("/client/accounts/login/", {
-        "username": client_user.username,
-        "password": "pass12345!",
-    }, HTTP_HOST="127.0.0.1:8000")
-    owner_response = client.post("/owner/accounts/login/", {
-        "username": owner.username,
-        "password": "pass12345!",
-    }, HTTP_HOST="127.0.0.1:8000")
-    admin_response = client.post("/admin/accounts/login/", {
-        "username": admin_user.username,
-        "password": "pass12345!",
-    }, HTTP_HOST="127.0.0.1:8000")
+    client_response = client.post(
+        "/client/accounts/login/",
+        {
+            "username": client_user.username,
+            "password": "pass12345!",
+        },
+        HTTP_HOST="127.0.0.1:8000",
+    )
+    owner_response = client.post(
+        "/owner/accounts/login/",
+        {
+            "username": owner.username,
+            "password": "pass12345!",
+        },
+        HTTP_HOST="127.0.0.1:8000",
+    )
+    admin_response = client.post(
+        "/admin/accounts/login/",
+        {
+            "username": admin_user.username,
+            "password": "pass12345!",
+        },
+        HTTP_HOST="127.0.0.1:8000",
+    )
 
     client_cookie = client_response.cookies[f"{settings.SESSION_COOKIE_NAME}_client"]
     owner_cookie = owner_response.cookies[f"{settings.SESSION_COOKIE_NAME}_owner"]
@@ -56,31 +68,40 @@ def test_role_csrf_tokens_remain_valid_after_signing_into_other_workspaces(clien
     browser = DjangoClient(enforce_csrf_checks=True)
 
     client_login = browser.get("/client/accounts/login/")
-    client_login_response = browser.post("/client/accounts/login/", {
-        "username": client_user.username,
-        "password": "pass12345!",
-        "csrfmiddlewaretoken": _csrf_token(client_login),
-    })
+    client_login_response = browser.post(
+        "/client/accounts/login/",
+        {
+            "username": client_user.username,
+            "password": "pass12345!",
+            "csrfmiddlewaretoken": _csrf_token(client_login),
+        },
+    )
     assert client_login_response.status_code == 302
     client_dashboard = browser.get("/client/dashboard/me/")
     client_token = _csrf_token(client_dashboard)
 
     owner_login = browser.get("/owner/accounts/login/")
-    owner_login_response = browser.post("/owner/accounts/login/", {
-        "username": owner.username,
-        "password": "pass12345!",
-        "csrfmiddlewaretoken": _csrf_token(owner_login),
-    })
+    owner_login_response = browser.post(
+        "/owner/accounts/login/",
+        {
+            "username": owner.username,
+            "password": "pass12345!",
+            "csrfmiddlewaretoken": _csrf_token(owner_login),
+        },
+    )
     assert owner_login_response.status_code == 302
     owner_dashboard = browser.get("/owner/dashboard/owner/")
     owner_token = _csrf_token(owner_dashboard)
 
     admin_login = browser.get("/admin/accounts/login/")
-    admin_login_response = browser.post("/admin/accounts/login/", {
-        "username": admin_user.username,
-        "password": "pass12345!",
-        "csrfmiddlewaretoken": _csrf_token(admin_login),
-    })
+    admin_login_response = browser.post(
+        "/admin/accounts/login/",
+        {
+            "username": admin_user.username,
+            "password": "pass12345!",
+            "csrfmiddlewaretoken": _csrf_token(admin_login),
+        },
+    )
     assert admin_login_response.status_code == 302
 
     client_logout = browser.post(
@@ -111,10 +132,13 @@ def test_logging_out_client_keeps_owner_session(client, client_user, owner):
 
 @pytest.mark.django_db
 def test_workspace_login_rejects_wrong_role(client, client_user):
-    response = client.post("/owner/accounts/login/", {
-        "username": client_user.username,
-        "password": "pass12345!",
-    })
+    response = client.post(
+        "/owner/accounts/login/",
+        {
+            "username": client_user.username,
+            "password": "pass12345!",
+        },
+    )
 
     assert response.status_code == 200
     assert b"cannot sign in through the owner workspace" in response.content
@@ -171,9 +195,7 @@ def test_only_superusers_can_open_django_admin(client, owner, admin_user, platfo
 
 
 @pytest.mark.django_db
-def test_only_superadmins_can_manage_roles_and_system_configuration_in_django_admin(
-    client, admin_user, platform_owner
-):
+def test_only_superadmins_can_manage_roles_and_system_configuration_in_django_admin(client, admin_user, platform_owner):
     user_admin_url = "/django-admin/accounts/user/"
     client.force_login(admin_user)
     assert client.get(user_admin_url).status_code == 403
@@ -191,9 +213,12 @@ def test_only_superadmins_can_manage_roles_and_system_configuration_in_django_ad
 
 @pytest.mark.django_db
 def test_superadmin_does_not_sign_in_through_role_workspace(client, platform_owner):
-    response = client.post("/owner/accounts/login/", {
-        "username": platform_owner.username,
-        "password": "pass12345!",
-    })
+    response = client.post(
+        "/owner/accounts/login/",
+        {
+            "username": platform_owner.username,
+            "password": "pass12345!",
+        },
+    )
     assert response.status_code == 200
     assert b"cannot sign in through the owner workspace" in response.content

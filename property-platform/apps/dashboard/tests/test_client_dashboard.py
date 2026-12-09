@@ -4,8 +4,15 @@ from apps.listings.models import Favorite, Listing
 from apps.notifications.models import Notification
 
 CLIENT_PAGES = [
-    "dashboard:client_home", "listings:favorites", "inquiries:mine", "messaging:inbox", "appointments:mine",
-    "applications:mine", "notifications:list", "accounts:profile", "accounts:password_change",
+    "dashboard:client_home",
+    "listings:favorites",
+    "inquiries:mine",
+    "messaging:inbox",
+    "appointments:mine",
+    "applications:mine",
+    "notifications:list",
+    "accounts:profile",
+    "accounts:password_change",
 ]
 
 
@@ -70,9 +77,7 @@ def test_owner_overview_is_scoped_to_owned_properties(client, owner, other_owner
 
     listing = make_listing(title="My listing")
     Inquiry.objects.create(listing=listing, name="Guest", contact="guest@example.com", message="Is it available?")
-    Appointment.objects.create(
-        listing=listing, client=client_user, scheduled_for=timezone.now(), status=Appointment.Status.REQUESTED
-    )
+    Appointment.objects.create(listing=listing, client=client_user, scheduled_for=timezone.now(), status=Appointment.Status.REQUESTED)
     Application.objects.create(listing=listing, applicant=client_user, message="I am interested.")
     make_listing(owner=other_owner, title="Another publisher's listing")
     client.force_login(owner)
@@ -90,9 +95,7 @@ def test_website_admin_dashboard_includes_platform_inquiry_management(client, cl
     from apps.inquiries.models import Inquiry
 
     listing = make_listing()
-    Inquiry.objects.create(
-        listing=listing, name="Site visitor", contact="visitor@example.com", message="Please call me."
-    )
+    Inquiry.objects.create(listing=listing, name="Site visitor", contact="visitor@example.com", message="Please call me.")
     client.force_login(admin_user)
     overview = client.get(reverse("dashboard:admin_home"))
     assert overview.status_code == 200 and "Operations overview" in overview.content.decode()
@@ -127,6 +130,7 @@ def test_overview_shows_next_confirmed_visit(client, client_user, owner, make_li
     from django.utils import timezone
 
     from apps.appointments import services
+
     appt = services.request_visit(make_listing(title="Villa Soleil"), client_user, timezone.now() + timedelta(days=2))
     services.change(appt, "confirm", owner)
     client.force_login(client_user)
@@ -159,7 +163,9 @@ def test_saved_page_lists_and_removes(client, client_user, make_listing):
 
 def test_profile_update_client(client, client_user):
     client.force_login(client_user)
-    res = client.post(reverse("accounts:profile"), {"u-first_name": "Amina", "u-last_name": "Ngo", "u-email": "amina@x.com", "u-phone": "+237655001122"})
+    res = client.post(
+        reverse("accounts:profile"), {"u-first_name": "Amina", "u-last_name": "Ngo", "u-email": "amina@x.com", "u-phone": "+237655001122"}
+    )
     assert res.status_code == 302
     client_user.refresh_from_db()
     assert (client_user.first_name, client_user.email, client_user.phone) == ("Amina", "amina@x.com", "+237655001122")
@@ -168,12 +174,15 @@ def test_profile_update_client(client, client_user):
 
 def test_client_can_upload_profile_avatar(client, client_user, png_file):
     client.force_login(client_user)
-    response = client.post(reverse("accounts:profile"), {
-        "u-first_name": "Amina",
-        "u-email": client_user.email,
-        "u-phone": "",
-        "u-avatar": png_file("avatar.png"),
-    })
+    response = client.post(
+        reverse("accounts:profile"),
+        {
+            "u-first_name": "Amina",
+            "u-email": client_user.email,
+            "u-phone": "",
+            "u-avatar": png_file("avatar.png"),
+        },
+    )
 
     assert response.status_code == 302
     client_user.refresh_from_db()
@@ -182,23 +191,25 @@ def test_client_can_upload_profile_avatar(client, client_user, png_file):
 
 def test_profile_cannot_escalate_role(client, client_user):
     client.force_login(client_user)
-    client.post(reverse("accounts:profile"), {
-        "u-email": "a@x.com", "u-role": "SUPERADMIN", "u-is_superuser": "on"
-    })
+    client.post(reverse("accounts:profile"), {"u-email": "a@x.com", "u-role": "SUPERADMIN", "u-is_superuser": "on"})
     client_user.refresh_from_db()
     assert client_user.role == "CLIENT" and not client_user.is_superuser
 
 
 def test_public_registration_cannot_create_platform_owner(client, db):
-    response = client.post(reverse("accounts:register"), {
-        "username": "not-platform-owner",
-        "email": "intruder@example.com",
-        "role": "SUPERADMIN",
-        "password1": "Strong-password-123!",
-        "password2": "Strong-password-123!",
-    })
+    response = client.post(
+        reverse("accounts:register"),
+        {
+            "username": "not-platform-owner",
+            "email": "intruder@example.com",
+            "role": "SUPERADMIN",
+            "password1": "Strong-password-123!",
+            "password2": "Strong-password-123!",
+        },
+    )
     assert response.status_code == 302
     from apps.accounts.models import User
+
     assert User.objects.get(username="not-platform-owner").role == User.Role.CLIENT
 
 
@@ -217,8 +228,9 @@ def test_profile_requires_valid_email(client, client_user):
 
 def test_password_change(client, client_user):
     client.force_login(client_user)
-    res = client.post(reverse("accounts:password_change"), {
-        "old_password": "pass12345!", "new_password1": "Br4nd-new-pass", "new_password2": "Br4nd-new-pass"})
+    res = client.post(
+        reverse("accounts:password_change"), {"old_password": "pass12345!", "new_password1": "Br4nd-new-pass", "new_password2": "Br4nd-new-pass"}
+    )
     assert res.status_code == 302
     client_user.refresh_from_db()
     assert client_user.check_password("Br4nd-new-pass")
@@ -245,12 +257,23 @@ def test_admin_approval_notifies_owner(client, admin_user, owner, make_listing):
 
 def test_price_edit_notifies_savers_when_still_public(client, admin_user, client_user, make_listing):
     from apps.listings.models import Favorite
+
     listing = make_listing(price=200000)
     Favorite.objects.create(user=client_user, listing=listing)
     client.force_login(admin_user)  # published listings stay live after owner edits
-    data = {"title": listing.title, "description": listing.description, "category": "HOUSE", "listing_type": "RENT",
-            "price": "150000", "currency": "XAF", "rent_period": "month",
-            "city": "Yaoundé", "country": "CM", "owner": listing.owner_id, "action": "draft"}
+    data = {
+        "title": listing.title,
+        "description": listing.description,
+        "category": "HOUSE",
+        "listing_type": "RENT",
+        "price": "150000",
+        "currency": "XAF",
+        "rent_period": "month",
+        "city": "Yaoundé",
+        "country": "CM",
+        "owner": listing.owner_id,
+        "action": "draft",
+    }
     client.post(reverse("dashboard:owner_listing_edit", args=[listing.pk]), data)
     assert Listing.objects.get(pk=listing.pk).status == "PUBLISHED"
     assert Notification.objects.filter(user=client_user, kind="PRICE").count() == 1

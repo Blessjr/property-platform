@@ -46,7 +46,7 @@ class RoleWorkspaceMiddleware:
             query = request.META.get("QUERY_STRING")
             return HttpResponseRedirect(f"{prefix}/{f'?{query}' if query else ''}")
 
-        path_info = original_path[len(prefix):] or "/"
+        path_info = original_path[len(prefix) :] or "/"
         if path_info.rstrip("/") == f"/accounts/login/{role}":
             query = request.META.get("QUERY_STRING")
             target = f"{prefix}/accounts/login/"
@@ -136,9 +136,7 @@ class RoleAwareSessionMiddleware(SessionMiddleware):
                         try:
                             request.session.save()
                         except UpdateError as exc:
-                            raise SessionInterrupted(
-                                "The request's session was deleted before the request completed."
-                            ) from exc
+                            raise SessionInterrupted("The request's session was deleted before the request completed.") from exc
                         response.set_cookie(
                             cookie_name,
                             request.session.session_key,
@@ -164,8 +162,9 @@ class SuperuserOnlyAdminMiddleware:
 
     def __call__(self, request):
         if (
-            request.path_info == "/django-admin"
-            or request.path_info.startswith("/django-admin/")
-        ) and request.user.is_authenticated and not request.user.is_superuser:
+            (request.path_info == "/django-admin" or request.path_info.startswith("/django-admin/"))
+            and request.user.is_authenticated
+            and not request.user.is_superuser
+        ):
             return HttpResponseForbidden("Django administration is restricted to superusers.")
         return self.get_response(request)

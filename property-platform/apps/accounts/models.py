@@ -64,3 +64,53 @@ class OwnerProfile(models.Model):
 
     def __str__(self):
         return self.display_name
+
+
+class VerificationRequest(models.Model):
+    """Verification center: individual / business / ownership / document checks."""
+
+    class Scope(models.TextChoices):
+        IDENTITY = "IDENTITY", "Individual identity"
+        BUSINESS = "BUSINESS", "Business registration"
+        LAND_OWNERSHIP = "LAND_OWNERSHIP", "Land ownership"
+        PROPERTY_OWNERSHIP = "PROPERTY_OWNERSHIP", "Property ownership"
+        VEHICLE = "VEHICLE", "Vehicle documentation"
+        SPARE_PARTS = "SPARE_PARTS", "Spare-parts seller"
+        AGENT = "AGENT", "Real estate agent"
+
+    class Status(models.TextChoices):
+        NOT_SUBMITTED = "NOT_SUBMITTED", "Not submitted"
+        PENDING = "PENDING", "Pending"
+        UNDER_REVIEW = "UNDER_REVIEW", "Under review"
+        VERIFIED = "VERIFIED", "Verified"
+        REJECTED = "REJECTED", "Rejected"
+        EXPIRED = "EXPIRED", "Expired"
+
+    class DocType(models.TextChoices):
+        EMIRATES_ID = "EMIRATES_ID", "Emirates ID"
+        PASSPORT = "PASSPORT", "Passport"
+        TRADE_LICENSE = "TRADE_LICENSE", "Trade license"
+        DEED = "DEED", "Title deed"
+        REGISTRATION = "REGISTRATION", "Registration"
+        INSPECTION = "INSPECTION", "Inspection report"
+        AUTHORIZATION = "AUTHORIZATION", "Authorization letter"
+        OTHER = "OTHER", "Other"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="verification_requests")
+    scope = models.CharField(max_length=20, choices=Scope.choices, default=Scope.IDENTITY)
+    doc_type = models.CharField(max_length=20, choices=DocType.choices, default=DocType.OTHER)
+    document = models.FileField(upload_to="verification/", blank=True)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.PENDING)
+    note = models.TextField(blank=True, max_length=500)
+    rejection_reason = models.CharField(max_length=500, blank=True)
+    admin_note = models.TextField(blank=True, max_length=500)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-submitted_at"]
+
+    def __str__(self):
+        return f"{self.user} — {self.get_scope_display()} ({self.get_status_display()})"

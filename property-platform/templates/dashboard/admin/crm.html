@@ -1,0 +1,44 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-slate-500">Lead pipeline. Add, assign, prioritise, schedule follow-ups, export.</p><a href="{% url 'dashboard:crm_export' %}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Export CSV</a></div>
+
+<!-- Add lead -->
+<section class="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <h2 class="text-sm font-semibold text-slate-900">Add lead</h2>
+  <form method="post" action="{% url 'dashboard:crm_create' %}" class="mt-3 grid gap-2 sm:grid-cols-4">{% csrf_token %}
+    <input name="name" placeholder="Name" required maxlength="120" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <input name="email" type="email" placeholder="Email" maxlength="254" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <input name="phone" placeholder="Phone" maxlength="30" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+    <button class="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Add</button>
+  </form>
+</section>
+
+<!-- Filters -->
+<form method="get" class="mb-4 flex flex-wrap gap-2">
+  <input name="q" value="{{ request.GET.q }}" placeholder="Search name/email/phone" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+  <select name="status" class="rounded-lg border-slate-300 text-sm"><option value="">All status</option>{% for v,l in status_choices %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="priority" class="rounded-lg border-slate-300 text-sm"><option value="">Any priority</option>{% for v,l in priority_choices %}<option value="{{ v }}" {% if request.GET.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">Filter</button>
+</form>
+
+<!-- Pipeline counts -->
+<div class="mb-4 flex flex-wrap gap-2">{% for v,l in status_choices %}<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs">{{ l }}: {{ lead_status_counts|default_if_none:"" }}</span>{% endfor %}</div>
+
+<div class="space-y-3">
+  {% for lead in leads %}
+  <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div class="min-w-0"><p class="truncate font-semibold text-slate-900">{{ lead.name }}</p><p class="truncate text-xs text-slate-500">{{ lead.email }} {{ lead.phone }} · {{ lead.source }}{% if lead.listing %} · {{ lead.listing.title }}{% endif %}</p></div>
+      <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs">{{ lead.get_status_display }} · {{ lead.get_priority_display }}</span>
+    </div>
+    {% if lead.notes %}<p class="mt-2 whitespace-pre-line text-xs text-slate-500">{{ lead.notes|truncatechars:300 }}</p>{% endif %}
+    <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="post" action="{% url 'dashboard:crm_act' lead.pk %}">{% csrf_token %}<input type="hidden" name="action" value="status"><select name="status" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 text-xs"><option value="">Set status…</option>{% for v,l in status_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></form>
+      <form method="post" action="{% url 'dashboard:crm_act' lead.pk %}">{% csrf_token %}<input type="hidden" name="action" value="priority"><select name="priority" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 text-xs"><option value="">Set priority…</option>{% for v,l in priority_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></form>
+      <form method="post" action="{% url 'dashboard:crm_act' lead.pk %}">{% csrf_token %}<input type="hidden" name="action" value="assign"><select name="assigned_to" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 text-xs"><option value="">Assign…</option>{% for a in admins %}<option value="{{ a.pk }}">{{ a.get_username }}</option>{% endfor %}</select></form>
+      <form method="post" action="{% url 'dashboard:crm_act' lead.pk %}">{% csrf_token %}<input type="hidden" name="action" value="note"><input name="note" placeholder="Add note" class="w-full rounded-lg border-slate-300 px-2 py-1 text-xs"></form>
+    </div>
+  </article>
+  {% empty %}<p class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No leads. Inquiries can flow in; add one manually.</p>{% endfor %}
+</div>
+{% endblock %}

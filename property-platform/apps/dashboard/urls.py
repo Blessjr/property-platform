@@ -35,6 +35,10 @@ urlpatterns = [
     # Admin
     path("admin/", admin_views.OperationsOverview.as_view(), name="admin_home"),
     path("admin/inquiries/", admin_views.InquiryManagement.as_view(), name="admin_inquiries"),
+    path("admin/crm/", admin_views.CRMView.as_view(), name="crm"),
+    path("admin/crm/create/", admin_views.LeadCreateView.as_view(), name="crm_create"),
+    path("admin/crm/<int:pk>/act/", admin_views.LeadActionView.as_view(), name="crm_act"),
+    path("admin/crm/export/", admin_views.leads_export_csv, name="crm_export"),
     path("admin/support/", admin_views.ContactSupport.as_view(), name="support"),
     path("admin/support/<int:pk>/status/", admin_views.ContactMessageStatusView.as_view(), name="support_status"),
     path("admin/financial/", FinancialOverviewView.as_view(), name="financial_reports"),

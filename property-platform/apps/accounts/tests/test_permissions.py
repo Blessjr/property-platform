@@ -38,8 +38,7 @@ def test_website_admin_has_platform_permissions_without_owner_role(client, admin
 
 @pytest.mark.django_db
 def test_register_cannot_create_admin_role(client):
-    data = {"username": "sneaky", "email": "s@x.com", "role": "ADMIN", "phone": "",
-            "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"}
+    data = {"username": "sneaky", "email": "s@x.com", "role": "ADMIN", "phone": "", "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"}
     res = client.post(reverse("accounts:register"), data)
     assert res.status_code == 302
     assert User.objects.get(username="sneaky").role == User.Role.CLIENT
@@ -47,17 +46,14 @@ def test_register_cannot_create_admin_role(client):
 
 @pytest.mark.django_db
 def test_public_registration_cannot_create_owner_account(client):
-    data = {"username": "newowner", "email": "n@x.com", "role": "OWNER", "phone": "",
-            "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"}
+    data = {"username": "newowner", "email": "n@x.com", "role": "OWNER", "phone": "", "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"}
     res = client.post(reverse("accounts:register"), data)
     assert res.status_code == 302
     assert User.objects.get(username="newowner").role == User.Role.CLIENT
 
 
 def test_public_roles_are_not_admin_authority():
-    assert {value for value, _label in User.Role.choices} == {
-        "CLIENT", "OWNER", "WEBSITE_ADMIN", "SUPERADMIN"
-    }
+    assert {value for value, _label in User.Role.choices} == {"CLIENT", "OWNER", "WEBSITE_ADMIN", "SUPERADMIN"}
 
 
 @pytest.mark.django_db

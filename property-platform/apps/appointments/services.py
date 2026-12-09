@@ -1,4 +1,5 @@
 """Viewing appointments: client requests a slot, owner confirms/declines, either side can cancel."""
+
 from datetime import datetime, timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -35,18 +36,27 @@ def request_visit(listing: Listing, client: User, scheduled_for: datetime, note:
 
     appointment = Appointment.objects.create(listing=listing, client=client, scheduled_for=scheduled_for, note=note)
     notify(
-        listing.owner, Notification.Kind.APPOINTMENT, f"Visit request: {listing.title}",
+        listing.owner,
+        Notification.Kind.APPOINTMENT,
+        f"Visit request: {listing.title}",
         f"{client.get_username()} would like to visit on {timezone.localtime(scheduled_for):%d %b %Y at %H:%M}.",
-        url=reverse("appointments:incoming"), email=True,
+        url=reverse("appointments:incoming"),
+        email=True,
     )
     return appointment
 
 
 def _has_confirmed_overlap(appointment: Appointment) -> bool:
-    return Appointment.objects.filter(
-        listing=appointment.listing, status=S.CONFIRMED,
-        scheduled_for__gt=appointment.scheduled_for - SLOT, scheduled_for__lt=appointment.scheduled_for + SLOT,
-    ).exclude(pk=appointment.pk).exists()
+    return (
+        Appointment.objects.filter(
+            listing=appointment.listing,
+            status=S.CONFIRMED,
+            scheduled_for__gt=appointment.scheduled_for - SLOT,
+            scheduled_for__lt=appointment.scheduled_for + SLOT,
+        )
+        .exclude(pk=appointment.pk)
+        .exists()
+    )
 
 
 def change(appointment: Appointment, action: str, user: User, owner_note: str = "") -> Appointment:
@@ -86,10 +96,20 @@ def change(appointment: Appointment, action: str, user: User, owner_note: str = 
     when = f"{timezone.localtime(appointment.scheduled_for):%d %b %Y at %H:%M}"
     title = appointment.listing.title
     if user.pk == appointment.client_id:
-        notify(appointment.listing.owner, Notification.Kind.APPOINTMENT, f"Visit cancelled: {title}",
-               f"{user.get_username()} cancelled the visit planned for {when}.", url=reverse("appointments:incoming"))
+        notify(
+            appointment.listing.owner,
+            Notification.Kind.APPOINTMENT,
+            f"Visit cancelled: {title}",
+            f"{user.get_username()} cancelled the visit planned for {when}.",
+            url=reverse("appointments:incoming"),
+        )
     elif target != S.COMPLETED:
-        notify(appointment.client, Notification.Kind.APPOINTMENT, f"Visit {target.label.lower()}: {title}",
-               f"Your visit on {when} was {target.label.lower()}." + (f" Owner's note: {appointment.owner_note}" if appointment.owner_note else ""),
-               url=reverse("appointments:mine"), email=True)
+        notify(
+            appointment.client,
+            Notification.Kind.APPOINTMENT,
+            f"Visit {target.label.lower()}: {title}",
+            f"Your visit on {when} was {target.label.lower()}." + (f" Owner's note: {appointment.owner_note}" if appointment.owner_note else ""),
+            url=reverse("appointments:mine"),
+            email=True,
+        )
     return appointment

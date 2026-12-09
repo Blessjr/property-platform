@@ -48,7 +48,7 @@ class ListingForm(TailwindFormMixin, forms.ModelForm):
 
     bedrooms = forms.IntegerField(required=False, min_value=0, max_value=100)
     bathrooms = forms.IntegerField(required=False, min_value=0, max_value=100)
-    area_m2 = forms.IntegerField(required=False, min_value=0, label="Area (mÂ²)")
+    area_m2 = forms.IntegerField(required=False, min_value=0, label="Area (m²)")
     year = forms.IntegerField(required=False, min_value=1900, max_value=2100)
     mileage = forms.IntegerField(required=False, min_value=0, label="Mileage (km)")
     brand = forms.CharField(required=False, max_length=60, label="Brand / model")
@@ -201,7 +201,29 @@ class SearchFilterForm(TailwindFormMixin, forms.Form):
     min_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Min price"}))
     max_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Max price"}))
     min_bedrooms = forms.ChoiceField(required=False, choices=[("", "Bedrooms"), *[(str(i), f"{i}+") for i in range(1, 7)]])
+    # expanded category-specific filters
+    condition = forms.ChoiceField(required=False, choices=[("", "Any condition"), ("NEW", "New"), ("USED", "Used"), ("REFURBISHED", "Refurbished")])
+    furnished = forms.ChoiceField(required=False, choices=[("", "Any furnishing"), ("YES", "Furnished"), ("NO", "Unfurnished")])
+    transmission = forms.ChoiceField(required=False, choices=[("", "Any transmission"), ("AUTOMATIC", "Automatic"), ("MANUAL", "Manual")])
+    fuel_type = forms.ChoiceField(
+        required=False, choices=[("", "Any fuel"), ("PETROL", "Petrol"), ("DIESEL", "Diesel"), ("ELECTRIC", "Electric"), ("HYBRID", "Hybrid")]
+    )
+    mileage_min = forms.IntegerField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Min mileage"}))
+    mileage_max = forms.IntegerField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Max mileage"}))
+    year_min = forms.IntegerField(required=False, min_value=1900, widget=forms.NumberInput(attrs={"placeholder": "Min year"}))
+    year_max = forms.IntegerField(required=False, min_value=1900, widget=forms.NumberInput(attrs={"placeholder": "Max year"}))
+    part_number = forms.CharField(required=False, widget=forms.TextInput(attrs={"placeholder": "Part number / OEM"}))
+    land_use = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", "Any land use"),
+            ("RESIDENTIAL", "Residential"),
+            ("COMMERCIAL", "Commercial"),
+            ("AGRICULTURAL", "Agricultural"),
+            ("INDUSTRIAL", "Industrial"),
+        ],
+    )
     sort = forms.ChoiceField(
         required=False,
-        choices=[("", "Newest"), ("price_asc", "Price â†‘"), ("price_desc", "Price â†“")],
+        choices=[("", "Newest"), ("price_asc", "Price †‘"), ("price_desc", "Price †“")],
     )

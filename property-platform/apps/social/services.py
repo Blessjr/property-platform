@@ -1,4 +1,5 @@
 """Contact deep-links for an owner's social channels."""
+
 from urllib.parse import quote
 
 PROFILE_BASES = {

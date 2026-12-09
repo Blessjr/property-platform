@@ -25,26 +25,26 @@ def site_config(request):
         "SITE_CONTACT_PHONE": site.contact_phone if site else "",
         "SITE_CONTACT_ADDRESS": site.contact_address if site else "",
         "SITE_CONTACT_LINKS": (
-            [(label, value) for label, value in (
-                ("WhatsApp", site.whatsapp_url),
-                ("Facebook", site.facebook_url),
-                ("TikTok", site.tiktok_url),
-                ("Instagram", site.instagram_url),
-                ("LinkedIn", site.linkedin_url),
-            ) if value]
-            if site else []
+            [
+                (label, value)
+                for label, value in (
+                    ("WhatsApp", site.whatsapp_url),
+                    ("Facebook", site.facebook_url),
+                    ("TikTok", site.tiktok_url),
+                    ("Instagram", site.instagram_url),
+                    ("LinkedIn", site.linkedin_url),
+                )
+                if value
+            ]
+            if site
+            else []
         ),
     }
 
 
 def superadmin_dashboard(request):
     match = request.resolver_match
-    if (
-        not request.user.is_superuser
-        or match is None
-        or match.namespace != "admin"
-        or match.url_name != "index"
-    ):
+    if not request.user.is_superuser or match is None or match.namespace != "admin" or match.url_name != "index":
         return {}
 
     from django.contrib.admin.models import LogEntry
@@ -59,9 +59,7 @@ def superadmin_dashboard(request):
         "platform_user_count": User.objects.count(),
         "platform_client_count": User.objects.filter(role=User.Role.CLIENT, is_superuser=False).count(),
         "platform_owner_count": User.objects.filter(role=User.Role.OWNER, is_superuser=False).count(),
-        "platform_website_admin_count": User.objects.filter(
-            role=User.Role.WEBSITE_ADMIN, is_superuser=False
-        ).count(),
+        "platform_website_admin_count": User.objects.filter(role=User.Role.WEBSITE_ADMIN, is_superuser=False).count(),
         "platform_superadmin_count": User.objects.filter(is_superuser=True).count(),
         "platform_listing_count": Listing.objects.count(),
         "active_listing_count": Listing.objects.filter(status=Listing.Status.PUBLISHED).count(),
@@ -70,7 +68,5 @@ def superadmin_dashboard(request):
         "platform_viewing_count": Appointment.objects.count(),
         "platform_application_count": Application.objects.count(),
         "monitoring": __import__("apps.dashboard.admin.services", fromlist=["monitoring_snapshot"]).monitoring_snapshot(request.user),
-        "superadmin_recent_activity": (
-            LogEntry.objects.select_related("user", "content_type").order_by("-action_time")[:12]
-        ),
+        "superadmin_recent_activity": (LogEntry.objects.select_related("user", "content_type").order_by("-action_time")[:12]),
     }

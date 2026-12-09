@@ -1,0 +1,9 @@
+{% extends "layouts/dashboard.html" %}
+{% block content %}
+<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+<table class="w-full text-sm">
+  <thead><tr class="text-left text-xs uppercase tracking-wide text-slate-500"><th class="px-4 py-3">When</th><th class="px-4 py-3">Product</th><th class="px-4 py-3">Δ</th><th class="px-4 py-3">Reason</th><th class="px-4 py-3">Note</th></tr></thead>
+  <tbody>{% for m in movements %}<tr class="border-t border-slate-100"><td class="px-4 py-3 whitespace-nowrap">{{ m.created_at|date:"d M Y, H:i" }}</td><td class="px-4 py-3">{{ m.listing.title }}</td><td class="px-4 py-3 {% if m.delta >= 0 %}text-emerald-700{% else %}text-red-600{% endif %}">{{ m.delta }}</td><td class="px-4 py-3">{{ m.get_reason_display }}</td><td class="px-4 py-3 text-slate-500">{{ m.note }}</td></tr>{% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">No stock movements.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

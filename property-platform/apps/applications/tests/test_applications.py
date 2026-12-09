@@ -59,8 +59,10 @@ def test_own_and_unpublished_listing_rejected(owner, client_user, make_listing):
 def test_views(client, client_user, owner, make_listing):
     listing = make_listing()
     client.force_login(client_user)
-    res = client.post(reverse("applications:apply", args=[listing.pk]),
-                      {"message": "Quiet couple", "amount": "100000", "occupants": "2", "move_in_date": "2027-01-01"})
+    res = client.post(
+        reverse("applications:apply", args=[listing.pk]),
+        {"message": "Quiet couple", "amount": "100000", "occupants": "2", "move_in_date": "2027-01-01"},
+    )
     assert res.status_code == 302 and Application.objects.count() == 1
     assert "Quiet couple" in client.get(reverse("applications:mine")).content.decode()
     assert client.get(reverse("applications:incoming")).status_code == 403

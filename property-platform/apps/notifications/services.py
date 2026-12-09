@@ -37,15 +37,15 @@ def notify_new_inquiry(inquiry):
     """Guest inquiry (visitor not logged in): email + in-app alert for the listing owner."""
     owner = inquiry.listing.owner
     notify(
-        owner, Notification.Kind.MESSAGE, f"New inquiry: {inquiry.listing.title}",
-        f"{inquiry.name} ({inquiry.contact}): {inquiry.message[:140]}", url="/dashboard/inquiries/",
+        owner,
+        Notification.Kind.MESSAGE,
+        f"New inquiry: {inquiry.listing.title}",
+        f"{inquiry.name} ({inquiry.contact}): {inquiry.message[:140]}",
+        url="/dashboard/inquiries/",
     )
     if not owner.email:
         return False
-    body = (
-        f"You received a new inquiry about “{inquiry.listing.title}”.\n\n"
-        f"From: {inquiry.name}\nContact: {inquiry.contact}\n\n{inquiry.message}\n"
-    )
+    body = f"You received a new inquiry about “{inquiry.listing.title}”.\n\nFrom: {inquiry.name}\nContact: {inquiry.contact}\n\n{inquiry.message}\n"
     send_mail(
         subject=f"New inquiry: {inquiry.listing.title}",
         message=body,
@@ -64,8 +64,11 @@ def notify_price_change(listing, old_price):
     count = 0
     for favorite in listing.favorites.select_related("user"):
         notify(
-            favorite.user, Notification.Kind.PRICE, f"Price {verb}: {listing.title}",
-            f"Now {listing.price:,.0f} {listing.currency} (was {old_price:,.0f}).", url=listing.get_absolute_url(),
+            favorite.user,
+            Notification.Kind.PRICE,
+            f"Price {verb}: {listing.title}",
+            f"Now {listing.price:,.0f} {listing.currency} (was {old_price:,.0f}).",
+            url=listing.get_absolute_url(),
         )
         count += 1
     return count

@@ -1,4 +1,5 @@
 """Listing lifecycle: draft -> published, with optional platform moderation."""
+
 from django.core.exceptions import PermissionDenied, ValidationError
 
 from apps.listings.models import Listing
@@ -57,6 +58,3 @@ def change_status(listing, action, user):
     listing.status = target
     listing.save(update_fields=["status", "updated_at"])
     return listing
-
-
-

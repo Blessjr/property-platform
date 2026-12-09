@@ -7,6 +7,7 @@ Usage:
     python manage.py setup_admin --username you --email you@example.com
     python manage.py setup_admin --username you --email you@example.com --password 'S3cret!'
 """
+
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.accounts.models import User

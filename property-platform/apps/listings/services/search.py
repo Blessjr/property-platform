@@ -1,4 +1,5 @@
 """Public property search by listing details, location text, and price."""
+
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Q
@@ -58,6 +59,30 @@ def filter_listings(params, base=None):
         qs = qs.filter(price__lte=value)
     if (value := _int(params.get("min_bedrooms"))) is not None:
         qs = qs.filter(attributes__bedrooms__gte=value)
+    # ---- expanded category-specific filters (attributes JSON) ----
+    if value := (params.get("condition") or "").strip():
+        qs = qs.filter(attributes__condition__iexact=value)
+    if value := (params.get("furnished") or "").strip():
+        qs = qs.filter(attributes__furnished=value.upper() if value.upper() in ("YES", "NO") else value)
+    if value := (params.get("parking") or "").strip():
+        if (num := _int(value)) is not None:
+            qs = qs.filter(attributes__parking__gte=num)
+    if value := (params.get("transmission") or "").strip():
+        qs = qs.filter(attributes__transmission__iexact=value)
+    if value := (params.get("fuel_type") or "").strip():
+        qs = qs.filter(attributes__fuel_type__iexact=value)
+    if (value := _int(params.get("mileage_min"))) is not None:
+        qs = qs.filter(attributes__mileage__gte=value)
+    if (value := _int(params.get("mileage_max"))) is not None:
+        qs = qs.filter(attributes__mileage__lte=value)
+    if (value := _int(params.get("year_min"))) is not None:
+        qs = qs.filter(attributes__year__gte=value)
+    if (value := _int(params.get("year_max"))) is not None:
+        qs = qs.filter(attributes__year__lte=value)
+    if value := (params.get("part_number") or "").strip():
+        qs = qs.filter(attributes__part_number__icontains=value)
+    if value := (params.get("land_use") or "").strip():
+        qs = qs.filter(attributes__land_use__iexact=value)
 
     return qs.order_by(*SORTS.get(params.get("sort"), SORTS["newest"]))
 

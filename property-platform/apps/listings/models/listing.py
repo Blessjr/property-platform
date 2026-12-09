@@ -15,13 +15,21 @@ class ListingQuerySet(models.QuerySet):
 class Listing(TimeStampedModel):
     class Category(models.TextChoices):
         HOUSE = "HOUSE", "House"
+        VILLA = "VILLA", "Villa"
+        DUPLEX = "DUPLEX", "Duplex"
+        TOWNHOUSE = "TOWNHOUSE", "Townhouse"
+        PENTHOUSE = "PENTHOUSE", "Penthouse"
         APARTMENT = "APARTMENT", "Apartment"
-        LAND = "LAND", "Land"
+        OFFICE = "OFFICE", "Office"
+        SHOP = "SHOP", "Shop"
+        COMMERCIAL = "COMMERCIAL", "Commercial building"
+        LAND = "LAND", "Land / plot"
         CAR = "CAR", "Car"
         SUV = "SUV", "SUV / 4x4"
+        TRUCK = "TRUCK", "Truck"
+        VAN = "VAN", "Van"
         MOTORCYCLE = "MOTORCYCLE", "Motorcycle"
         CAR_SPARE_PARTS = "CAR_SPARE_PARTS", "Car spare parts"
-        COMMERCIAL = "COMMERCIAL", "Commercial"
         OTHER = "OTHER", "Other"
 
     class Type(models.TextChoices):
@@ -30,10 +38,19 @@ class Listing(TimeStampedModel):
 
     class Status(models.TextChoices):
         DRAFT = "DRAFT", "Draft"
+        UNVERIFIED = "UNVERIFIED", "Unverified"
         PENDING = "PENDING_REVIEW", "Pending review"
-        PUBLISHED = "PUBLISHED", "Published"
-        REJECTED = "REJECTED", "Rejected"
+        PUBLISHED = "PUBLISHED", "Published / available"
+        VERIFIED = "VERIFIED", "Verified"
+        RESERVED = "RESERVED", "Reserved"
+        UNDER_NEGOTIATION = "UNDER_NEGOTIATION", "Under negotiation"
+        OUT_OF_STOCK = "OUT_OF_STOCK", "Out of stock"
+        SOLD = "SOLD", "Sold"
+        RENTED = "RENTED", "Rented"
         CLOSED = "CLOSED", "Sold / rented"
+        EXPIRED = "EXPIRED", "Expired"
+        SUSPENDED = "SUSPENDED", "Suspended"
+        REJECTED = "REJECTED", "Rejected"
         ARCHIVED = "ARCHIVED", "Archived"
 
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="listings")
@@ -41,13 +58,11 @@ class Listing(TimeStampedModel):
     description = models.TextField()
     category = models.CharField(max_length=16, choices=Category.choices)
     listing_type = models.CharField("Offer", max_length=4, choices=Type.choices)
-    status = models.CharField(max_length=15, choices=Status.choices, default=Status.DRAFT)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
 
     price = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(0)])
     currency = models.CharField(max_length=3, default="AED")
-    rent_period = models.CharField(
-        max_length=10, blank=True, help_text="Rent only, e.g. month, week, day"
-    )
+    rent_period = models.CharField(max_length=10, blank=True, help_text="Rent only, e.g. month, week, day")
 
     latitude = models.FloatField(
         null=True,

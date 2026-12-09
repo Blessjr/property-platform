@@ -1,8 +1,9 @@
-﻿"""Natural-language search -> filter params understood by apps.listings.services.search.
+"""Natural-language search -> filter params understood by apps.listings.services.search.
 
 Works out of the box with built-in rules (English + French). If ANTHROPIC_API_KEY is set,
 Claude is tried first and its output is validated; any failure falls back to the rules.
 """
+
 import json
 import re
 import unicodedata
@@ -31,7 +32,7 @@ UNITS = {"k": 1_000, "mille": 1_000, "m": 1_000_000, "million": 1_000_000, "mill
 
 
 def _fold(text):
-    """Lowercase and strip accents so 'YaoundÃ©' == 'yaounde'."""
+    """Lowercase and strip accents so 'Yaoundé' == 'yaounde'."""
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 

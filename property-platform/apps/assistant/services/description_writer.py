@@ -1,8 +1,12 @@
 from .llm import ask_claude, load_prompt
 
 FACT_LABELS = [
-    ("bedrooms", "bedrooms"), ("bathrooms", "bathrooms"), ("area_m2", "area (m²)"),
-    ("year", "year"), ("mileage", "mileage (km)"), ("brand", "brand/model"),
+    ("bedrooms", "bedrooms"),
+    ("bathrooms", "bathrooms"),
+    ("area_m2", "area (m²)"),
+    ("year", "year"),
+    ("mileage", "mileage (km)"),
+    ("brand", "brand/model"),
 ]
 
 

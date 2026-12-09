@@ -64,9 +64,7 @@ class Review(TimeStampedModel):
 
     class Meta:
         ordering = ["-created_at"]
-        constraints = [
-            models.UniqueConstraint(fields=("user", "category"), name="unique_review_per_category_per_user")
-        ]
+        constraints = [models.UniqueConstraint(fields=("user", "category"), name="unique_review_per_category_per_user")]
 
     def __str__(self):
         return f"{self.get_category_display()} review by {self.user}"

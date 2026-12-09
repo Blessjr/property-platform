@@ -9,13 +9,16 @@ from apps.listings.models import Listing
 @pytest.mark.django_db
 def test_website_admin_can_create_owner_account_and_it_is_audited(client, admin_user, owner):
     client.force_login(admin_user)
-    response = client.post(reverse("dashboard:owner_account_create"), {
-        "username": "trusted-admin",
-        "email": "trusted@example.com",
-        "phone": "+237655001122",
-        "password1": "Strong-password-123!",
-        "password2": "Strong-password-123!",
-    })
+    response = client.post(
+        reverse("dashboard:owner_account_create"),
+        {
+            "username": "trusted-admin",
+            "email": "trusted@example.com",
+            "phone": "+237655001122",
+            "password1": "Strong-password-123!",
+            "password2": "Strong-password-123!",
+        },
+    )
 
     created = User.objects.get(username="trusted-admin")
     assert response.status_code == 302
@@ -42,9 +45,7 @@ def test_website_admin_can_suspend_clients_but_not_admin_accounts(client, admin_
     assert not client_user.is_active
     assert LogEntry.objects.filter(user=admin_user, object_id=str(client_user.pk)).exists()
 
-    assert client.post(
-        reverse("dashboard:user_status", args=[admin_user.pk]), {"action": "deactivate"}
-    ).status_code == 404
+    assert client.post(reverse("dashboard:user_status", args=[admin_user.pk]), {"action": "deactivate"}).status_code == 404
 
 
 @pytest.mark.django_db

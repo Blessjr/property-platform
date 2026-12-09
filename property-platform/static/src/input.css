@@ -1,9 +1,9 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   PropertyHub design system â€” professional UAE / Dubai presentation.
+   PropertyHub design system '” professional UAE / Dubai presentation.
    Brand: Emirates Navy + Dubai Gold. WCAG 2.1 AA aware. Fully responsive.
    --------------------------------------------------------------------------- */
 :root {
@@ -100,7 +100,7 @@
     border-radius: 0.25rem;
   }
 
-  /* RTL (Arabic) â€” flip directional glyphs, keep layout mirrored */
+  /* RTL (Arabic) '” flip directional glyphs, keep layout mirrored */
   html[dir="rtl"] body {
     text-align: right;
   }
@@ -262,39 +262,39 @@
 }
 
 .dashboard-shell--owner {
-  --dashboard-accent: #047857;
-  --dashboard-strong: #7f651f;
-  --dashboard-deep: #68531e;
-  --dashboard-soft: #fdf8ec;
-  --dashboard-tint: #faefcf;
-  --dashboard-border: #f4dfa4;
-  --dashboard-gradient-start: #7f651f;
-  --dashboard-gradient-end: #bd9a2f;
-  --dashboard-on-accent: #fdf8ec;
+  --dashboard-accent: #0f766e;
+  --dashboard-strong: #0f172a;
+  --dashboard-deep: #134e4a;
+  --dashboard-soft: #f0fdfa;
+  --dashboard-tint: #ccfbf1;
+  --dashboard-border: #99f6e4;
+  --dashboard-gradient-start: #0f172a;
+  --dashboard-gradient-end: #0f766e;
+  --dashboard-on-accent: #ccfbf1;
 }
 
 .dashboard-shell--website-admin {
-  --dashboard-accent: #214f9a;
-  --dashboard-strong: #1e40af;
-  --dashboard-deep: #18345f;
+  --dashboard-accent: #2563eb;
+  --dashboard-strong: #1d4ed8;
+  --dashboard-deep: #0f172a;
   --dashboard-soft: #eef4fb;
   --dashboard-tint: #dce8f7;
   --dashboard-border: #bcd3ef;
-  --dashboard-gradient-start: #18345f;
-  --dashboard-gradient-end: #214f9a;
-  --dashboard-on-accent: #dce8f7;
+  --dashboard-gradient-start: #0f172a;
+  --dashboard-gradient-end: #2563eb;
+  --dashboard-on-accent: #dbeafe;
 }
 
 .dashboard-shell--superadmin {
-  --dashboard-accent: #9c7d24;
-  --dashboard-strong: #7f651f;
-  --dashboard-deep: #68531e;
-  --dashboard-soft: #fdf8ec;
-  --dashboard-tint: #faefcf;
-  --dashboard-border: #f4dfa4;
-  --dashboard-gradient-start: #18345f;
-  --dashboard-gradient-end: #9c7d24;
-  --dashboard-on-accent: #faefcf;
+  --dashboard-accent: #2563eb;
+  --dashboard-strong: #1d4ed8;
+  --dashboard-deep: #0f172a;
+  --dashboard-soft: #eef4fb;
+  --dashboard-tint: #dce8f7;
+  --dashboard-border: #bcd3ef;
+  --dashboard-gradient-start: #0f172a;
+  --dashboard-gradient-end: #2563eb;
+  --dashboard-on-accent: #dbeafe;
 }
 
 .dashboard-shell .dashboard-role-panel {

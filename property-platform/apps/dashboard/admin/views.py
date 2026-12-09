@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView, TemplateView
 
@@ -25,28 +26,26 @@ class OperationsOverview(AdminRequiredMixin, PageTitleMixin, TemplateView):
 
         context = super().get_context_data(**kwargs)
         context["monitoring"] = monitoring_snapshot(self.request.user)
-        context.update({
-            "user_count": User.objects.count(),
-            "client_count": User.objects.filter(role=User.Role.CLIENT, is_superuser=False).count(),
-            "owner_count": User.objects.filter(role=User.Role.OWNER, is_superuser=False).count(),
-            "website_admin_count": User.objects.filter(
-                role=User.Role.WEBSITE_ADMIN, is_superuser=False
-            ).count(),
-            "listing_count": Listing.objects.count(),
-            "published_count": Listing.objects.filter(status=Listing.Status.PUBLISHED).count(),
-            "pending_count": Listing.objects.filter(status=Listing.Status.PENDING).count(),
-            "inquiry_count": Inquiry.objects.count(),
-            "viewing_count": Appointment.objects.count(),
-            "application_count": Application.objects.count(),
-            "financial_record_count": FinancialRecord.objects.count(),
-            "open_support_count": ContactMessage.objects.filter(
-                status__in=(ContactMessage.Status.NEW, ContactMessage.Status.IN_PROGRESS)
-            ).count(),
-            "recent_inquiries": Inquiry.objects.select_related("listing", "client").order_by(
-                "-created_at"
-            )[:6],
-            "recent_activity": self._recent_activity(),
-        })
+        context.update(
+            {
+                "user_count": User.objects.count(),
+                "client_count": User.objects.filter(role=User.Role.CLIENT, is_superuser=False).count(),
+                "owner_count": User.objects.filter(role=User.Role.OWNER, is_superuser=False).count(),
+                "website_admin_count": User.objects.filter(role=User.Role.WEBSITE_ADMIN, is_superuser=False).count(),
+                "listing_count": Listing.objects.count(),
+                "published_count": Listing.objects.filter(status=Listing.Status.PUBLISHED).count(),
+                "pending_count": Listing.objects.filter(status=Listing.Status.PENDING).count(),
+                "inquiry_count": Inquiry.objects.count(),
+                "viewing_count": Appointment.objects.count(),
+                "application_count": Application.objects.count(),
+                "financial_record_count": FinancialRecord.objects.count(),
+                "open_support_count": ContactMessage.objects.filter(
+                    status__in=(ContactMessage.Status.NEW, ContactMessage.Status.IN_PROGRESS)
+                ).count(),
+                "recent_inquiries": Inquiry.objects.select_related("listing", "client").order_by("-created_at")[:6],
+                "recent_activity": self._recent_activity(),
+            }
+        )
         return context
 
     def _recent_activity(self):
@@ -85,9 +84,7 @@ class ModerationQueue(AdminRequiredMixin, PageTitleMixin, ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["status_counts"] = {
-            row["status"]: row["n"] for row in Listing.objects.values("status").annotate(n=Count("id"))
-        }
+        ctx["status_counts"] = {row["status"]: row["n"] for row in Listing.objects.values("status").annotate(n=Count("id"))}
         ctx["user_counts"] = {row["role"]: row["n"] for row in User.objects.values("role").annotate(n=Count("id"))}
         return ctx
 
@@ -134,3 +131,116 @@ class ToggleFeaturedView(AdminRequiredMixin, View):
         )
         messages.success(request, f"“{listing.title}” {'is now featured' if listing.featured else 'is no longer featured'}.")
         return redirect(request.POST.get("next") or "dashboard:moderation")
+
+
+# ------------------------------- CRM leads -------------------------------
+from django.http import HttpResponse  # noqa: E402
+
+from apps.inquiries.models import Lead  # noqa: E402
+
+
+class CRMView(AdminRequiredMixin, PageTitleMixin, TemplateView):
+    template_name = "dashboard/admin/crm.html"
+    page_title = "CRM leads"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        qs = Lead.objects.select_related("listing", "assigned_to", "client").all()
+        if status := (self.request.GET.get("status") or "").strip():
+            qs = qs.filter(status=status)
+        if priority := (self.request.GET.get("priority") or "").strip():
+            qs = qs.filter(priority=priority)
+        if assigned := (self.request.GET.get("assigned") or "").strip():
+            qs = qs.filter(assigned_to_id=assigned) if assigned.isdigit() else qs.filter(assigned_to__isnull=True)
+        if q := (self.request.GET.get("q") or "").strip():
+            qs = qs.filter(name__icontains=q) | qs.filter(email__icontains=q) | qs.filter(phone__icontains=q)
+        ctx["leads"] = qs[:200]
+        ctx["status_choices"] = Lead.Status.choices
+        ctx["priority_choices"] = Lead.Priority.choices
+        ctx["admins"] = User.objects.filter(is_staff=True) | User.objects.filter(is_superuser=True)
+        ctx["lead_status_counts"] = {row["status"]: row["n"] for row in Lead.objects.values("status").annotate(n=Count("id"))}
+        return ctx
+
+
+class LeadCreateView(AdminRequiredMixin, View):
+    def post(self, request):
+        name = (request.POST.get("name") or "").strip()[:120]
+        if name:
+            Lead.objects.create(
+                name=name,
+                email=(request.POST.get("email") or "").strip()[:254],
+                phone=(request.POST.get("phone") or "").strip()[:30],
+                source=(request.POST.get("source") or "MANUAL").strip()[:30],
+                category=(request.POST.get("category") or "").strip()[:30],
+                priority=request.POST.get("priority") or Lead.Priority.NORMAL,
+            )
+            messages.success(request, "Lead created.")
+        return redirect("dashboard:crm")
+
+
+class LeadActionView(AdminRequiredMixin, View):
+    def post(self, request, pk):
+        lead = get_object_or_404(Lead, pk=pk)
+        action = request.POST.get("action", "")
+        if action == "assign":
+            assigned = request.POST.get("assigned_to", "")
+            lead.assigned_to = User.objects.filter(pk=assigned).first() if assigned.isdigit() else None
+        elif action == "status":
+            status = request.POST.get("status", "")
+            if status in Lead.Status.values:
+                lead.status = status
+                lead.converted = status == Lead.Status.CONVERTED
+            else:
+                messages.error(request, "Invalid status.")
+                return redirect("dashboard:crm")
+        elif action == "priority":
+            priority = request.POST.get("priority", "")
+            if priority in Lead.Priority.values:
+                lead.priority = priority
+        elif action == "note":
+            note = (request.POST.get("note") or "").strip()
+            if note:
+                stamp = timezone.now().strftime("%Y-%m-%d %H:%M")
+                lead.notes = (lead.notes + f"\n[{stamp}] {note}").strip()[:5000]
+        elif action == "followup":
+            raw = request.POST.get("follow_up_at", "")
+            if raw:
+                from django.utils.dateparse import parse_datetime
+
+                lead.follow_up_at = parse_datetime(raw)
+        lead.save()
+        return redirect("dashboard:crm")
+
+
+def leads_export_csv(request):
+    """CSV export of leads. `AdminRequiredMixin`-protected wrapper."""
+    import csv
+
+    if not (request.user.is_authenticated and (request.user.is_website_admin or request.user.is_superuser)):
+        from django.core.exceptions import PermissionDenied
+
+        raise PermissionDenied
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="leads.csv"'
+    writer = csv.writer(response)
+    writer.writerow(
+        ["name", "email", "phone", "source", "category", "status", "priority", "assigned_to", "follow_up_at", "listing", "created_at", "notes"]
+    )
+    for lead in Lead.objects.select_related("assigned_to", "listing").iterator():
+        writer.writerow(
+            [
+                lead.name,
+                lead.email,
+                lead.phone,
+                lead.source,
+                lead.category,
+                lead.status,
+                lead.priority,
+                lead.assigned_to.get_username() if lead.assigned_to else "",
+                lead.follow_up_at.isoformat() if lead.follow_up_at else "",
+                lead.listing.title if lead.listing else "",
+                lead.created_at.isoformat(),
+                (lead.notes or "").replace("\n", " "),
+            ]
+        )
+    return response

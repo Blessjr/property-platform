@@ -28,15 +28,15 @@ def send_inquiry(request, listing_id):
 
 @login_required
 def mine(request):
-    inquiries = (
-        Inquiry.objects.filter(client=request.user)
-        .select_related("listing", "listing__owner")
-        .order_by("-created_at")
+    inquiries = Inquiry.objects.filter(client=request.user).select_related("listing", "listing__owner").order_by("-created_at")
+    return render(
+        request,
+        "inquiries/mine.html",
+        {
+            "page_title": "My sent inquiries",
+            "inquiries": inquiries,
+        },
     )
-    return render(request, "inquiries/mine.html", {
-        "page_title": "My sent inquiries",
-        "inquiries": inquiries,
-    })
 
 
 def contact(request):

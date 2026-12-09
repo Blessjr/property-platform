@@ -27,14 +27,17 @@ def test_owner_can_record_a_completed_deal_for_an_owned_listing_and_it_is_audite
     listing = make_listing(owner=owner, title="Owner's home", currency="XAF")
     client.force_login(owner)
 
-    response = client.post(reverse("finance:owner_record_create"), {
-        "listing": listing.pk,
-        "completed_on": "2026-11-01",
-        "amount": "12500000",
-        "commission": "250000",
-        "expenses": "50000",
-        "note": "Recorded after closing.",
-    })
+    response = client.post(
+        reverse("finance:owner_record_create"),
+        {
+            "listing": listing.pk,
+            "completed_on": "2026-11-01",
+            "amount": "12500000",
+            "commission": "250000",
+            "expenses": "50000",
+            "note": "Recorded after closing.",
+        },
+    )
 
     record = FinancialRecord.objects.get()
     assert response.status_code == 302
@@ -51,13 +54,16 @@ def test_owner_cannot_record_a_deal_for_another_owners_listing(client, owner, ot
     listing = make_listing(owner=other_owner)
     client.force_login(owner)
 
-    response = client.post(reverse("finance:owner_record_create"), {
-        "listing": listing.pk,
-        "completed_on": "2026-11-01",
-        "amount": "100000",
-        "commission": "5000",
-        "expenses": "0",
-    })
+    response = client.post(
+        reverse("finance:owner_record_create"),
+        {
+            "listing": listing.pk,
+            "completed_on": "2026-11-01",
+            "amount": "100000",
+            "commission": "5000",
+            "expenses": "0",
+        },
+    )
 
     assert response.status_code == 200
     assert "Select a valid choice" in response.content.decode()
@@ -91,20 +97,26 @@ def test_only_owners_can_use_owner_finance_pages(client, client_user, admin_user
 
 @pytest.mark.django_db
 def test_workspace_routes_render_finance_links_with_their_role_prefix(client, owner, admin_user):
-    owner_login = client.post("/owner/accounts/login/", {
-        "username": owner.username,
-        "password": "pass12345!",
-    })
+    owner_login = client.post(
+        "/owner/accounts/login/",
+        {
+            "username": owner.username,
+            "password": "pass12345!",
+        },
+    )
     assert owner_login.status_code == 302
     owner_dashboard = client.get("/owner/dashboard/owner/")
     assert owner_dashboard.status_code == 200
     assert b'href="/owner/finance/owner/"' in owner_dashboard.content
     assert client.get("/owner/finance/owner/").status_code == 200
 
-    admin_login = client.post("/admin/accounts/login/", {
-        "username": admin_user.username,
-        "password": "pass12345!",
-    })
+    admin_login = client.post(
+        "/admin/accounts/login/",
+        {
+            "username": admin_user.username,
+            "password": "pass12345!",
+        },
+    )
     assert admin_login.status_code == 302
     admin_dashboard = client.get("/admin/dashboard/admin/")
     assert admin_dashboard.status_code == 200
@@ -113,9 +125,7 @@ def test_workspace_routes_render_finance_links_with_their_role_prefix(client, ow
 
 
 @pytest.mark.django_db
-def test_website_admin_gets_aggregate_only_and_superadmin_gets_global_details(
-    client, admin_user, platform_owner, owner, other_owner, make_listing
-):
+def test_website_admin_gets_aggregate_only_and_superadmin_gets_global_details(client, admin_user, platform_owner, owner, other_owner, make_listing):
     first_listing = make_listing(owner=owner, title="Confidential owner property")
     second_listing = make_listing(owner=other_owner, title="Second owner property", currency="USD")
     create_record(owner, first_listing, amount="100000", commission="5000", expenses="1000")

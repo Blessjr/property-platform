@@ -5,7 +5,8 @@ from apps.core.mixins import TailwindFormMixin
 
 class ApplicationForm(TailwindFormMixin, forms.Form):
     message = forms.CharField(
-        label="Tell the owner about yourself and your request", max_length=1500,
+        label="Tell the owner about yourself and your request",
+        max_length=1500,
         widget=forms.Textarea(attrs={"rows": 4}),
         help_text="Do not share ID numbers, bank details or passwords here.",
     )

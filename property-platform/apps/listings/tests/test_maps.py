@@ -24,15 +24,17 @@ def test_public_map_uses_approximate_pins_and_only_published_listings(client, ma
 
     detail = client.get(located.get_absolute_url())
     assert detail.status_code == 200
-    assert detail.context["map_properties"] == [{
-        "id": located.pk,
-        "latitude": 3.85,
-        "longitude": 11.5,
-        "title": "Located home",
-        "city": located.city,
-        "price": "100,000 AED",
-        "url": located.get_absolute_url(),
-    }]
+    assert detail.context["map_properties"] == [
+        {
+            "id": located.pk,
+            "latitude": 3.85,
+            "longitude": 11.5,
+            "title": "Located home",
+            "city": located.city,
+            "price": "100,000 AED",
+            "url": located.get_absolute_url(),
+        }
+    ]
     assert b"Private street 12" not in detail.content
 
     browse = client.get(reverse("listings:list"))

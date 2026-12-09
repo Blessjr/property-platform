@@ -6,12 +6,15 @@ from apps.inquiries.models import ContactMessage, Inquiry
 
 @pytest.mark.django_db
 def test_contact_page_saves_support_request(client):
-    response = client.post(reverse("contact"), {
-        "name": "Amina",
-        "email": "amina@example.com",
-        "subject": "Help with my account",
-        "message": "I need help updating my email address.",
-    })
+    response = client.post(
+        reverse("contact"),
+        {
+            "name": "Amina",
+            "email": "amina@example.com",
+            "subject": "Help with my account",
+            "message": "I need help updating my email address.",
+        },
+    )
 
     assert response.status_code == 302
     saved = ContactMessage.objects.get()
@@ -62,9 +65,7 @@ def test_clients_cannot_manage_contact_request_status(client, client_user):
 
 
 @pytest.mark.django_db
-def test_authenticated_roles_can_only_view_their_own_sent_property_inquiries(
-    client, client_user, owner, admin_user, platform_owner, make_listing
-):
+def test_authenticated_roles_can_only_view_their_own_sent_property_inquiries(client, client_user, owner, admin_user, platform_owner, make_listing):
     listing = make_listing()
     users = (client_user, owner, admin_user, platform_owner)
     for user in users:

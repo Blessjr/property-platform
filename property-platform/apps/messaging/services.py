@@ -1,4 +1,5 @@
 """Client <-> owner conversations (this replaces the old one-way "enquiry" for logged-in users)."""
+
 from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -60,9 +61,13 @@ def post_message(conversation: Conversation, sender: User, body: str) -> Message
     message = Message.objects.create(conversation=conversation, sender=sender, body=body)
     Conversation.objects.filter(pk=conversation.pk).update(updated_at=timezone.now())
     notify(
-        conversation.other_party(sender), Notification.Kind.MESSAGE,
-        f"New message about {conversation.listing.title}", body[:140],
-        url=reverse("messaging:thread", args=[conversation.pk]), email=True, dedupe=True,
+        conversation.other_party(sender),
+        Notification.Kind.MESSAGE,
+        f"New message about {conversation.listing.title}",
+        body[:140],
+        url=reverse("messaging:thread", args=[conversation.pk]),
+        email=True,
+        dedupe=True,
     )
     return message
 

@@ -7,18 +7,21 @@ from apps.core.models import SiteSettings
 @pytest.mark.django_db
 def test_website_admin_can_edit_branding_and_contact_information(client, admin_user, owner, png_file):
     client.force_login(admin_user)
-    response = client.post(reverse("dashboard:website_settings"), {
-        "site_name": "Home & Land",
-        "contact_email": "hello@example.com",
-        "contact_phone": "+237 655 000 111",
-        "contact_address": "Yaoundé, Cameroon",
-        "whatsapp_url": "https://wa.me/237655000111",
-        "facebook_url": "https://facebook.com/homeland",
-        "tiktok_url": "https://www.tiktok.com/@homeland",
-        "instagram_url": "",
-        "linkedin_url": "",
-        "logo": png_file("brand.png"),
-    })
+    response = client.post(
+        reverse("dashboard:website_settings"),
+        {
+            "site_name": "Home & Land",
+            "contact_email": "hello@example.com",
+            "contact_phone": "+237 655 000 111",
+            "contact_address": "Yaoundé, Cameroon",
+            "whatsapp_url": "https://wa.me/237655000111",
+            "facebook_url": "https://facebook.com/homeland",
+            "tiktok_url": "https://www.tiktok.com/@homeland",
+            "instagram_url": "",
+            "linkedin_url": "",
+            "logo": png_file("brand.png"),
+        },
+    )
 
     assert response.status_code == 302
     settings = SiteSettings.objects.get(pk=1)
@@ -62,9 +65,7 @@ def test_public_homepage_and_superadmin_login_shortcut(client):
 
 
 @pytest.mark.django_db
-def test_superadmin_home_shows_platform_metrics_and_audit_activity(
-    client, platform_owner, admin_user, make_listing
-):
+def test_superadmin_home_shows_platform_metrics_and_audit_activity(client, platform_owner, admin_user, make_listing):
     make_listing(title="Visible listing", status="PUBLISHED")
     client.force_login(platform_owner)
 

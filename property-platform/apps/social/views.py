@@ -36,11 +36,15 @@ def client_reviews(request):
             return redirect("social:client_reviews")
     else:
         form = ReviewForm()
-    return render(request, "social/client_reviews.html", {
-        "page_title": "Website and service reviews",
-        "form": form,
-        "reviews": reviews,
-    })
+    return render(
+        request,
+        "social/client_reviews.html",
+        {
+            "page_title": "Website and service reviews",
+            "form": form,
+            "reviews": reviews,
+        },
+    )
 
 
 class OwnerReviewList(AdminRequiredMixin, PageTitleMixin, ListView):

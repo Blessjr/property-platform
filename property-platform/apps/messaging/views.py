@@ -30,13 +30,17 @@ def thread(request, pk):
             except (ValidationError, PermissionDenied) as exc:
                 flash.error(request, "; ".join(getattr(exc, "messages", [str(exc)])))
     mark_read(conversation, request.user)
-    return render(request, "messaging/thread.html", {
-        "conversation": conversation,
-        "chat": conversation.messages.select_related("sender"),
-        "other_name": conversation.display_name_for(request.user),
-        "form": MessageForm(),
-        "page_title": conversation.listing.title,
-    })
+    return render(
+        request,
+        "messaging/thread.html",
+        {
+            "conversation": conversation,
+            "chat": conversation.messages.select_related("sender"),
+            "other_name": conversation.display_name_for(request.user),
+            "form": MessageForm(),
+            "page_title": conversation.listing.title,
+        },
+    )
 
 
 @login_required

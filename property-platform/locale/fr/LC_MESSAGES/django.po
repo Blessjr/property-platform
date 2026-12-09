@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: PropertyHub\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Browse properties"
+msgstr "Parcourir les biens"
+
+msgid "About us"
+msgstr "À propos"
+
+msgid "Contact us"
+msgstr "Nous contacter"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Sign up"
+msgstr "S'inscrire"
+
+msgid "Create account"
+msgstr "Créer un compte"
+
+msgid "Create client account"
+msgstr "Créer un compte client"
+
+msgid "Log out"
+msgstr "Se déconnecter"
+
+msgid "My profile"
+msgstr "Mon profil"
+
+msgid "My account"
+msgstr "Mon compte"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Search properties"
+msgstr "Rechercher des biens"
+
+msgid "Land"
+msgstr "Terrains"
+
+msgid "Find your place"
+msgstr "Trouvez votre bien"
+
+msgid "Dubai · United Arab Emirates"
+msgstr "Dubaï · Émirats arabes unis"
+
+msgid "Prices in AED"
+msgstr "Prix en AED"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Choose language"
+msgstr "Choisir la langue"
+
+msgid "Terms of use"
+msgstr "Conditions d'utilisation"
+
+msgid "Privacy policy"
+msgstr "Politique de confidentialité"
+
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+msgid "Contact"
+msgstr "Contact"
