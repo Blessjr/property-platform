@@ -51,9 +51,13 @@ def test_public_homepage_and_superadmin_login_shortcut(client):
 
     assert home.status_code == 200
     assert b"Find a place that feels like yours." in home.content
-    assert b"Owner sign in" in home.content
-    assert b"Website Admin sign in" in home.content
-    assert b"Create client account" in home.content
+    assert b"Owner sign in" not in home.content
+    assert b"Website Admin sign in" not in home.content
+    assert b"Create client account" not in home.content
+    assert b"Sign In" in home.content
+    assert b"Create Account" in home.content
+    assert b'href="/accounts/login/"' in home.content
+    assert b'href="/client/accounts/register/"' in home.content
     assert superadmin_login.status_code == 302
     assert superadmin_login["Location"] == "/django-admin/login/"
     assert superadmin_home.status_code == 302

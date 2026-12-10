@@ -1,0 +1,5 @@
+{% extends "layouts/public.html" %}
+{% block title %}{% if seo and seo.title %}{{ seo.title }}{% else %}{{ page_obj.title }} · {{ SITE_NAME }}{% endif %}{% endblock %}
+{% block meta_description %}{{ seo.meta_description|default:"" }}{% endblock %}
+{% block robots %}{{ seo.robots|default:"index, follow" }}{% endblock %}
+{% block content %}<article class="mx-auto max-w-3xl"><h1 class="text-3xl font-bold">{{ page_obj.title }}</h1><div class="mt-4 whitespace-pre-line leading-7 text-slate-700">{{ page_obj.body }}</div></article>{% endblock %}

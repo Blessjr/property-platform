@@ -1,0 +1,4 @@
+{% extends "layouts/public.html" %}
+{% block title %}{{ post.seo_title|default:post.title }} · {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ post.seo_description|default:post.excerpt }}{% endblock %}
+{% block content %}<article class="mx-auto max-w-3xl"><h1 class="text-3xl font-bold">{{ post.title }}</h1><p class="mt-1 text-sm text-slate-500">{{ post.published_at|date:"d M Y" }}</p><div class="mt-4 whitespace-pre-line leading-7 text-slate-700">{{ post.body }}</div></article>{% endblock %}

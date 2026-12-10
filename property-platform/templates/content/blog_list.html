@@ -1,0 +1,10 @@
+{% extends "layouts/public.html" %}
+{% block title %}Blog · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl"><h1 class="text-3xl font-bold">Blog</h1>
+<div class="mt-6 grid gap-4 md:grid-cols-2">
+  {% for p in posts %}
+  <a href="{{ p.get_absolute_url }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md"><h2 class="font-semibold">{{ p.title }}</h2><p class="mt-1 text-sm text-slate-500">{{ p.published_at|date:"d M Y" }}</p><p class="mt-2 text-sm text-slate-600">{{ p.excerpt }}</p></a>
+  {% empty %}<p class="text-sm text-slate-500">No posts.</p>{% endfor %}
+</div></div>
+{% endblock %}

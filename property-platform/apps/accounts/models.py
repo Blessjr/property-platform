@@ -3,6 +3,8 @@ from typing import Any
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from apps.core.models import TimeStampedModel
+
 
 class User(AbstractUser):
     class Role(models.TextChoices):
@@ -14,6 +16,16 @@ class User(AbstractUser):
     role = models.CharField(max_length=13, choices=Role.choices, default=Role.CLIENT)
     phone = models.CharField(max_length=30, blank=True)
     avatar = models.ImageField(upload_to="profiles/", blank=True)
+    # Account preferences + multi-role
+    preferred_language = models.CharField(max_length=5, blank=True, default="en")
+    preferred_currency = models.CharField(max_length=3, blank=True, default="AED")
+    privacy_preferences = models.JSONField(default=dict, blank=True)
+    extra_roles = models.JSONField(default=list, blank=True, help_text="Additional roles when multi-role enabled.")
+
+    def has_role(self, role_name):
+        if self.role == role_name:
+            return True
+        return role_name in (self.extra_roles or [])
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if self.is_superuser:
@@ -61,6 +73,28 @@ class OwnerProfile(models.Model):
     bio = models.TextField(blank=True)
     logo = models.ImageField(upload_to="owners/", blank=True)
     verified = models.BooleanField(default=False)
+    # Business-account fields (multi-seller / owner-agent). All optional.
+    business_name = models.CharField(max_length=200, blank=True)
+    business_registration = models.CharField(max_length=120, blank=True, verbose_name="Business registration number")
+    trade_license = models.CharField(max_length=120, blank=True, verbose_name="Trade license number")
+    office_address = models.CharField(max_length=255, blank=True)
+    website = models.URLField(blank=True)
+    social_media = models.CharField(max_length=255, blank=True, verbose_name="Social media links")
+    operating_hours = models.CharField(max_length=200, blank=True)
+    available_marketplace_categories = models.JSONField(default=list, blank=True)
+    verification_status = models.CharField(
+        max_length=15,
+        blank=True,
+        default="NOT_SUBMITTED",
+        choices=[
+            ("NOT_SUBMITTED", "Not submitted"),
+            ("PENDING", "Pending"),
+            ("UNDER_REVIEW", "Under review"),
+            ("VERIFIED", "Verified"),
+            ("REJECTED", "Rejected"),
+            ("EXPIRED", "Expired"),
+        ],
+    )
 
     def __str__(self):
         return self.display_name
@@ -114,3 +148,27 @@ class VerificationRequest(models.Model):
 
     def __str__(self):
         return f"{self.user} — {self.get_scope_display()} ({self.get_status_display()})"
+
+
+class SavedAddress(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_addresses")
+    label = models.CharField(max_length=120, blank=True, default="Home")
+    address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100, blank=True, default="Dubai")
+    region = models.CharField(max_length=100, blank=True)
+    country = models.CharField(max_length=2, blank=True, default="AE")
+    is_default = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.label}: {self.address}"
+
+
+class TwoFactorSecret(TimeStampedModel):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor")
+    secret = models.CharField(max_length=64)
+    enabled = models.BooleanField(default=False)
+    confirmed = models.BooleanField(default=False)
+    backup_codes = models.JSONField(default=list, blank=True)
+
+    def __str__(self):
+        return f"2FA {self.user}"

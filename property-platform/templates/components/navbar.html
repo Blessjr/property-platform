@@ -1,54 +1,79 @@
 {% load i18n %}
-<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-  <nav aria-label="{% trans 'Main navigation' %}" class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-    <a href="{% url 'listings:home' %}" class="flex items-center gap-2.5 font-bold tracking-tight text-brand-900" aria-label="{{ SITE_NAME }} {% trans 'home' %}">
-      {% if SITE_LOGO_URL %}<img src="{{ SITE_LOGO_URL }}" alt="" class="h-9 w-9 rounded-xl object-contain">{% else %}<span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-700 to-brand-950 text-sm font-bold text-white shadow-sm" aria-hidden="true">{{ SITE_NAME|first|upper }}</span>{% endif %}
-      <span class="text-lg leading-none sm:text-xl">{{ SITE_NAME }}<span class="block text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-600">{% trans "Dubai · UAE" %}</span></span>
+<header class="propertyhub-navbar sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/90">
+  <nav aria-label="{% trans 'Main navigation' %}" class="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 xl:px-8">
+    <a href="{% url 'listings:home' %}" class="flex min-w-0 shrink-0 items-center gap-3 rounded-xl font-bold tracking-tight text-slate-900">
+      {% if SITE_LOGO_URL %}
+        <img src="{{ SITE_LOGO_URL }}" alt="" class="h-10 w-10 shrink-0 rounded-xl object-contain">
+      {% else %}
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white shadow-sm" aria-hidden="true">{{ SITE_NAME|first|upper }}</span>
+      {% endif %}
+      <span class="min-w-0 leading-none">
+        <span class="block truncate text-lg font-bold tracking-tight sm:text-xl">{{ SITE_NAME }}</span>
+        <span class="mt-1.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-600 sm:text-[11px]" lang="en">{% trans "DUBAI · UAE" %}</span>
+      </span>
     </a>
 
-    <button id="nav-toggle" type="button"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-500 md:hidden"
-            aria-label="{% trans 'Toggle navigation' %}" aria-controls="nav-menu" aria-expanded="false">
-      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
+    <div id="nav-menu" class="nav-menu-panel hidden w-full flex-col gap-3 border-t border-slate-200 pt-3 xl:flex xl:w-auto xl:min-w-0 xl:flex-1 xl:flex-row xl:items-center xl:justify-between xl:border-0 xl:pt-0">
+      <div class="nav-links">
+        <a href="{% url 'listings:home' %}" class="nav-menu-link{% if request.resolver_match.url_name == 'home' %} nav-menu-link--active{% endif %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>{% trans "Home" %}</a>
+        <a href="{% url 'listings:list' %}#explore" class="nav-menu-link{% if request.resolver_match.url_name == 'list' and request.GET.category != 'CAR' and request.GET.category != 'LAND' and request.GET.category != 'CAR_SPARE_PARTS' %} nav-menu-link--active{% endif %}"{% if request.resolver_match.url_name == 'list' and request.GET.category != 'CAR' and request.GET.category != 'LAND' and request.GET.category != 'CAR_SPARE_PARTS' %} aria-current="page"{% endif %}>{% trans "Browse Properties" %}</a>
+        <a href="{% url 'listings:list' %}?category=CAR" class="nav-menu-link{% if request.GET.category == 'CAR' %} nav-menu-link--active{% endif %}"{% if request.GET.category == 'CAR' %} aria-current="page"{% endif %}>{% trans "Cars" %}</a>
+        <a href="{% url 'listings:list' %}?category=LAND" class="nav-menu-link{% if request.GET.category == 'LAND' %} nav-menu-link--active{% endif %}"{% if request.GET.category == 'LAND' %} aria-current="page"{% endif %}>{% trans "Land" %}</a>
+        <a href="{% url 'listings:list' %}?category=CAR_SPARE_PARTS" class="nav-menu-link{% if request.GET.category == 'CAR_SPARE_PARTS' %} nav-menu-link--active{% endif %}"{% if request.GET.category == 'CAR_SPARE_PARTS' %} aria-current="page"{% endif %}>{% trans "Spare Parts" %}</a>
+        <a href="{% url 'listings:list' %}#explore" class="nav-menu-link" data-map-search-link>{% trans "Map Search" %}</a>
+        <a href="{% url 'about' %}" class="nav-menu-link{% if request.resolver_match.url_name == 'about' %} nav-menu-link--active{% endif %}"{% if request.resolver_match.url_name == 'about' %} aria-current="page"{% endif %}>{% trans "About Us" %}</a>
+        <a href="{% url 'contact' %}" class="nav-menu-link{% if request.resolver_match.url_name == 'contact' %} nav-menu-link--active{% endif %}"{% if request.resolver_match.url_name == 'contact' %} aria-current="page"{% endif %}>{% trans "Contact Us" %}</a>
+      </div>
 
-    <div id="nav-menu" class="hidden w-full flex-col gap-1 pt-3 text-sm md:flex md:w-auto md:flex-row md:items-center md:pt-0">
-      <a href="{% url 'listings:home' %}" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Home" %}</a>
-      <a href="{% url 'listings:list' %}#explore" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Browse properties" %}</a>
-      <a href="{% url 'listings:list' %}?category=HOUSE" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Properties" %}</a>
-      <a href="{% url 'listings:list' %}?category=CAR" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Cars" %}</a>
-      <a href="{% url 'listings:list' %}?category=LAND" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Land" %}</a>
-      <a href="{% url 'listings:list' %}?category=CAR_SPARE_PARTS" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Spare Parts" %}</a>
-      <a href="{% url 'listings:list' %}#explore" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Map Search" %}</a>
-      <a href="{% url 'about' %}" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "About us" %}</a>
-      <a href="{% url 'contact' %}" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Contact us" %}</a>
-
-      <span class="hidden h-6 w-px bg-slate-200 md:inline-block" aria-hidden="true"></span>
-
-      {% if user.is_authenticated %}
-        <a href="{% url 'accounts:profile' %}" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700" aria-label="{% trans 'My profile' %}">
-          {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" class="h-8 w-8 rounded-full object-cover">{% else %}<span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800" aria-hidden="true">{{ user.get_short_name|default:user.username|first|upper }}</span>{% endif %}
-          <span class="hidden sm:inline">{{ user.get_short_name|default:user.username }}</span>
-        </a>
-        {% if user.is_superuser %}
-          <a href="{% url 'admin:index' %}" class="rounded-lg px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50">{% trans "Superadmin" %}</a>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard:index' %}" class="nav-menu-link nav-menu-link--dashboard">
+            {% trans "Dashboard" %}
+          </a>
+          <a href="{% url 'accounts:profile' %}" class="nav-user-link" aria-label="{% trans 'My profile' %}">
+            {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" class="h-8 w-8 rounded-full object-cover">{% else %}<span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700" aria-hidden="true">{{ user.get_short_name|default:user.username|first|upper }}</span>{% endif %}
+            <span class="nav-user-name">{{ user.get_short_name|default:user.username }}</span>
+          </a>
+          <a href="{% url 'messaging:inbox' %}" class="nav-menu-link" aria-label="{% trans 'Messages' %}">{% trans "Messages" %}{% include "components/badge.html" with count=unread_messages %}</a>
+          <a href="{% url 'notifications:list' %}" class="nav-menu-link" aria-label="{% trans 'Notifications' %}">{% trans "Notifications" %}{% include "components/badge.html" with count=unread_notifications %}</a>
+          {% if user.is_superuser %}
+            <a href="{% url 'admin:index' %}" class="nav-menu-link">{% trans "Superadmin" %}</a>
+          {% elif user.is_website_admin %}
+            <a href="{% url 'dashboard:admin_home' %}" class="nav-menu-link">{% trans "Admin" %}</a>
+          {% elif user.is_owner %}
+            <a href="{% url 'dashboard:owner_home' %}" class="nav-menu-link">{% trans "Owner" %}</a>
+          {% endif %}
+          {% if user.is_owner or user.is_website_admin or user.is_superuser %}
+            <a href="{% url 'dashboard:owner_listing_create' %}" class="nav-menu-link">{% trans "Sell or Advertise" %}</a>
+          {% endif %}
+          {% if not SINGLE_OWNER_MODE and not user.is_owner and not user.is_website_admin and not user.is_superuser %}
+            <a href="{% url 'accounts:register_seller' %}" class="nav-menu-link">{% trans "Sell or Advertise" %}</a>
+          {% endif %}
+          <form method="post" action="{% url 'accounts:logout' %}" class="nav-logout-form">{% csrf_token %}
+            <button type="submit" class="nav-menu-link nav-menu-link--button">{% trans "Log out" %}</button>
+          </form>
         {% else %}
-          <a href="{% url 'dashboard:index' %}" class="rounded-lg px-3 py-2 font-semibold text-brand-700 hover:bg-brand-50">{% if user.is_website_admin %}{% trans "Admin" %}{% elif user.is_owner %}{% trans "Owner" %}{% else %}{% trans "Dashboard" %}{% endif %}</a>
+          <a href="/accounts/login/" class="nav-sign-in">{% trans "Sign In" %}</a>
+          <a href="/client/accounts/register/" class="nav-create-account">{% trans "Create Account" %}</a>
+          {% if not SINGLE_OWNER_MODE %}
+            <a href="{% url 'accounts:register_seller' %}" class="nav-menu-link">{% trans "Sell or Advertise" %}</a>
+          {% endif %}
         {% endif %}
-        {% if user.is_owner or user.is_website_admin or user.is_superuser %}<a href="{% url 'dashboard:owner_listing_create' %}" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Sell or Advertise" %}</a>{% endif %}
-        <a href="{% url 'messaging:inbox' %}" class="inline-flex items-center rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700" aria-label="{% trans 'Messages' %}">{% trans "Messages" %}{% include "components/badge.html" with count=unread_messages %}</a>
-        <a href="{% url 'notifications:list' %}" class="inline-flex items-center rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700" aria-label="{% trans 'Notifications' %}">{% trans "Notifications" %}{% include "components/badge.html" with count=unread_notifications %}</a>
-        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-          <button class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Log out" %}</button>
-        </form>
-      {% else %}
-        <a href="/owner/accounts/login/" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Owner sign in" %}</a>
-        <a href="/admin/accounts/login/" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Website Admin sign in" %}</a>
-        <a href="/client/accounts/login/" class="rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-700">{% trans "Sign in" %}</a>
-        <a href="/client/accounts/register/" class="ml-1 inline-flex items-center rounded-xl bg-brand-700 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:bg-brand-800">{% trans "Create client account" %}</a>
-      {% endif %}
-      <span class="mx-1 hidden h-6 w-px bg-slate-200 md:inline-block" aria-hidden="true"></span>
-      {% include "components/language_switcher.html" %}
+      </div>
+    </div>
+
+    <div class="flex shrink-0 items-center gap-2">
+      <div class="nav-language">{% include "components/language_switcher.html" %}</div>
+      <button id="nav-toggle" type="button"
+              class="nav-toggle inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 xl:hidden"
+              aria-label="{% trans 'Open navigation' %}" aria-controls="nav-menu" aria-expanded="false">
+        <span class="nav-toggle-icon-open" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </span>
+        <span class="nav-toggle-icon-close hidden" aria-hidden="true">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </span>
+      </button>
     </div>
   </nav>
 </header>

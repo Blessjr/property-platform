@@ -1,35 +1,31 @@
 {% extends "layouts/public.html" %}
 {% load i18n %}
-{% block title %}{% trans "Login" %} · {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Sign In" %} · {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<div class="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft md:grid-cols-2">
-  <section class="relative bg-gradient-to-br from-brand-950 to-brand-700 p-8 text-white sm:p-10">
-    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-gold-200">{{ SITE_NAME }}</p>
-    <h1 class="mt-4 text-3xl font-bold tracking-tight">{% trans "Welcome back." %}</h1>
-    <p class="mt-3 text-sm leading-6 text-emerald-50">{% trans "Sign in to pick up where you left off: saved places, conversations, visits and listing tools." %}</p>
-    <ul class="mt-8 space-y-2 border-t border-white/20 pt-5 text-xs leading-5 text-emerald-100">
-      <li>{% trans "Prices in United Arab Emirates Dirham (AED)." %}</li>
-      <li>{% trans "Dubai Land Department (DLD) / RERA-aligned listings." %}</li>
-      <li>{% trans "Client, Owner and Website Admin accounts each use a separate workspace session." %}</li>
+<div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft md:grid-cols-2">
+  <section class="bg-brand-50 p-8 sm:p-10">
+    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white shadow-sm" aria-hidden="true">{{ SITE_NAME|first|upper }}</span>
+    <p class="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">{{ SITE_NAME }}</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">{% trans "One account. The right dashboard." %}</h1>
+    <p class="mt-3 text-sm leading-6 text-slate-600">{% trans "Sign in once. PropertyHub verifies your account and sends you to your Client, Owner/Agent, Admin, or Superadmin workspace." %}</p>
+    <ul class="mt-6 space-y-2 text-xs leading-5 text-slate-600">
+      <li>{% trans "Clients manage saved listings, inquiries, viewings, orders, and payments." %}</li>
+      <li>{% trans "Owners and agents manage listings, customers, appointments, sales, and teams." %}</li>
+      <li>{% trans "Administrators access permitted moderation, verification, and platform tools." %}</li>
+      <li>{% trans "Prices in United Arab Emirates Dirham (AED); Dubai · UAE marketplace." %}</li>
     </ul>
   </section>
-  <form method="post" class="p-6 sm:p-10">
+  <form method="post" class="p-6 sm:p-10" aria-labelledby="sign-in-heading">
     {% csrf_token %}
-    <h2 class="text-xl font-bold text-slate-900">{% trans "Sign in" %}</h2>
-    <p class="mt-1 text-sm text-slate-500">{% blocktrans with site=SITE_NAME %}Use your {{ site }} account credentials.{% endblocktrans %}</p>
+    <h2 id="sign-in-heading" class="text-xl font-bold text-slate-900">{% trans "Sign in" %}</h2>
+    <p class="mt-1 text-sm text-slate-500">{% trans "Use your email/username and password. No dashboard selection is required." %}</p>
     <div class="mt-6">{% include "components/form.html" %}</div>
     <input type="hidden" name="next" value="{{ next }}">
     <div class="flex items-center justify-between gap-3">
-      <a href="{% url 'accounts:password_reset' %}" class="text-sm font-semibold text-emerald-700 hover:underline">{% trans "Forgot password?" %}</a>
+      <a href="{% url 'accounts:password_reset' %}" class="text-sm font-semibold text-brand-600 hover:underline">{% trans "Forgot password?" %}</a>
     </div>
-    <button class="mt-4 w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">{% trans "Sign in" %}</button>
-    {% if request.workspace_role == "client" or not request.workspace_role %}
-      <p class="mt-4 text-center text-sm text-slate-500">{% trans "No account?" %} <a class="font-semibold text-emerald-700 underline" href="/client/accounts/register/">{% trans "Create a client account" %}</a></p>
-    {% elif request.workspace_role == "admin" %}
-      <p class="mt-4 text-center text-sm text-slate-500">{% trans "Website Admin accounts are created by a Superadmin." %}</p>
-    {% else %}
-      <p class="mt-4 text-center text-sm text-slate-500">{% trans "Need owner access?" %} <a class="font-semibold text-emerald-700 underline" href="{% url 'contact' %}">{% trans "Contact us" %}</a>.</p>
-    {% endif %}
+    <button type="submit" class="mt-4 w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white transition hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">{% trans "Sign in" %}</button>
+    <p class="mt-4 text-center text-sm text-slate-500">{% trans "No account?" %} <a class="font-semibold text-brand-600 underline" href="/client/accounts/register/">{% trans "Create Account" %}</a></p>
   </form>
 </div>
 {% endblock %}

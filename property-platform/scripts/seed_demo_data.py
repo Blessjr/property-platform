@@ -7,6 +7,7 @@ Demo content is localised for the United Arab Emirates (Dubai), currency AED.
 The script resets the password of its four demo accounts each time it runs.
 This is development-only and must not be run against production data.
 """
+
 import io
 import os
 import sys
@@ -38,15 +39,70 @@ COLORS = {"HOUSE": "#1c3f7d", "APARTMENT": "#214f9a", "LAND": "#9c7d24", "CAR": 
 
 # title, category, type, price (AED), rent_period, city, address, attributes, latitude, longitude
 DEMO: list[tuple[str, str, str, int, str, str, str, dict[str, int | str], float, float]] = [
-    ("Modern villa in Palm Jumeirah", "HOUSE", "SALE", 12_500_000, "", "Dubai", "Palm Jumeirah", {"bedrooms": 5, "bathrooms": 5, "area_m2": 420}, 25.1124, 55.1389),
-    ("2-bedroom apartment, Dubai Marina", "APARTMENT", "RENT", 95_000, "year", "Dubai", "Dubai Marina", {"bedrooms": 2, "bathrooms": 2, "area_m2": 90}, 25.0805, 55.1403),
+    (
+        "Modern villa in Palm Jumeirah",
+        "HOUSE",
+        "SALE",
+        12_500_000,
+        "",
+        "Dubai",
+        "Palm Jumeirah",
+        {"bedrooms": 5, "bathrooms": 5, "area_m2": 420},
+        25.1124,
+        55.1389,
+    ),
+    (
+        "2-bedroom apartment, Dubai Marina",
+        "APARTMENT",
+        "RENT",
+        95_000,
+        "year",
+        "Dubai",
+        "Dubai Marina",
+        {"bedrooms": 2, "bathrooms": 2, "area_m2": 90},
+        25.0805,
+        55.1403,
+    ),
     ("Studio near Burj Khalifa", "APARTMENT", "RENT", 65_000, "year", "Dubai", "Downtown Dubai", {"bedrooms": 1, "area_m2": 45}, 25.1972, 55.2744),
     ("500 m² plot, Dubai South", "LAND", "SALE", 4_500_000, "", "Dubai", "Dubai South", {"area_m2": 500}, 24.8946, 55.1603),
     ("Office space, Business Bay", "COMMERCIAL", "RENT", 250_000, "year", "Dubai", "Business Bay", {"area_m2": 120}, 25.1851, 55.2632),
-    ("Townhouse in Jumeirah Village Circle", "HOUSE", "SALE", 3_800_000, "", "Dubai", "Jumeirah Village Circle", {"bedrooms": 3, "bathrooms": 3, "area_m2": 180}, 25.0565, 55.2120),
-    ("3-bedroom apartment, Dubai Creek Harbour", "APARTMENT", "RENT", 110_000, "year", "Dubai", "Dubai Creek Harbour", {"bedrooms": 3, "bathrooms": 3, "area_m2": 150}, 25.2040, 55.3435),
+    (
+        "Townhouse in Jumeirah Village Circle",
+        "HOUSE",
+        "SALE",
+        3_800_000,
+        "",
+        "Dubai",
+        "Jumeirah Village Circle",
+        {"bedrooms": 3, "bathrooms": 3, "area_m2": 180},
+        25.0565,
+        55.2120,
+    ),
+    (
+        "3-bedroom apartment, Dubai Creek Harbour",
+        "APARTMENT",
+        "RENT",
+        110_000,
+        "year",
+        "Dubai",
+        "Dubai Creek Harbour",
+        {"bedrooms": 3, "bathrooms": 3, "area_m2": 150},
+        25.2040,
+        55.3435,
+    ),
     ("Commercial plot, Al Quoz", "LAND", "SALE", 6_000_000, "", "Dubai", "Al Quoz", {"area_m2": 1000}, 25.1500, 55.2400),
-    ("1-bedroom, JBR The Walk", "APARTMENT", "RENT", 80_000, "year", "Dubai", "JBR", {"bedrooms": 1, "bathrooms": 1, "area_m2": 65}, 25.0780, 55.1330),
+    (
+        "1-bedroom, JBR The Walk",
+        "APARTMENT",
+        "RENT",
+        80_000,
+        "year",
+        "Dubai",
+        "JBR",
+        {"bedrooms": 1, "bathrooms": 1, "area_m2": 65},
+        25.0780,
+        55.1330,
+    ),
 ]
 
 
@@ -62,7 +118,11 @@ def add_real_images(listing: Listing, title: str) -> None:
     if cat == "HOUSE":
         cover = "villa_0.jpg" if "Palm" in title else "villa_1.jpg"
     elif cat == "APARTMENT":
-        cover = "downtown_0.jpg" if "Burj Khalifa" in title or "Downtown" in title else ("marina_0.jpg" if "Marina" in title or "JBR" in title else ("marina_1.jpg" if "Creek" in title else "apartment_1.jpg"))
+        cover = (
+            "downtown_0.jpg"
+            if "Burj Khalifa" in title or "Downtown" in title
+            else ("marina_0.jpg" if "Marina" in title or "JBR" in title else ("marina_1.jpg" if "Creek" in title else "apartment_1.jpg"))
+        )
     elif cat == "LAND":
         cover = "land_0.jpg" if "plot" in title.lower() else "land_1.jpg"
     elif cat == "COMMERCIAL":
@@ -84,6 +144,7 @@ def add_real_images(listing: Listing, title: str) -> None:
             added = True
     if not added:
         ListingImage.objects.create(listing=listing, image=placeholder(cat, title))
+
 
 def placeholder(category: str, text: str) -> ContentFile:
     img = Image.new("RGB", (640, 420), COLORS[category])
@@ -116,21 +177,35 @@ client_user = make_user("client", User.Role.CLIENT)
 
 profile, _ = OwnerProfile.objects.get_or_create(user=owner, defaults={"display_name": "Dubai Properties", "verified": True})
 for platform, value, primary in [
-    ("WHATSAPP", "+971 50 123 4567", True), ("FACEBOOK", "dubaiproperties", False),
-    ("INSTAGRAM", "@dubaiproperties", False), ("TIKTOK", "@dubaiproperties", False), ("PHONE", "+971 4 123 4567", False),
+    ("WHATSAPP", "+971 50 123 4567", True),
+    ("FACEBOOK", "dubaiproperties", False),
+    ("INSTAGRAM", "@dubaiproperties", False),
+    ("TIKTOK", "@dubaiproperties", False),
+    ("PHONE", "+971 4 123 4567", False),
 ]:
     SocialLink.objects.get_or_create(owner=profile, platform=platform, defaults={"value": value, "is_primary": primary})
 
 created = 0
 for title, cat, typ, price, period, city, addr, attrs, latitude, longitude in DEMO:
     listing, was_created = Listing.objects.get_or_create(
-        owner=owner, title=title,
+        owner=owner,
+        title=title,
         defaults=dict(
             description=f"{title}. Located in {addr}, {city}, Dubai, United Arab Emirates. Contact the owner through the buttons to arrange a visit. Price in AED.",
-            category=cat, listing_type=typ, price=price, currency=CURRENCY, rent_period=period,
-            city=city, address=addr, region="Dubai", country=COUNTRY, attributes=attrs,
-            status=Listing.Status.PUBLISHED, featured=(title.startswith("Modern")),
-            latitude=latitude, longitude=longitude,
+            category=cat,
+            listing_type=typ,
+            price=price,
+            currency=CURRENCY,
+            rent_period=period,
+            city=city,
+            address=addr,
+            region="Dubai",
+            country=COUNTRY,
+            attributes=attrs,
+            status=Listing.Status.PUBLISHED,
+            featured=(title.startswith("Modern")),
+            latitude=latitude,
+            longitude=longitude,
         ),
     )
     if listing.latitude is None or listing.longitude is None:
@@ -142,9 +217,19 @@ for title, cat, typ, price, period, city, addr, attrs, latitude, longitude in DE
         created += 1
 
 Listing.objects.get_or_create(
-    owner=owner, title="Duplex awaiting approval",
-    defaults=dict(description="Shows up in the admin moderation queue.", category="HOUSE", listing_type="SALE", price=4_500_000,
-                  currency=CURRENCY, city="Dubai", region="Dubai", country=COUNTRY, status=Listing.Status.PENDING),
+    owner=owner,
+    title="Duplex awaiting approval",
+    defaults=dict(
+        description="Shows up in the admin moderation queue.",
+        category="HOUSE",
+        listing_type="SALE",
+        price=4_500_000,
+        currency=CURRENCY,
+        city="Dubai",
+        region="Dubai",
+        country=COUNTRY,
+        status=Listing.Status.PENDING,
+    ),
 )
 
 # --- demo activity so the client and owner dashboards are not empty ---

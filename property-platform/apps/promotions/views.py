@@ -4,9 +4,6 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from apps.accounts.permissions import OwnerRequiredMixin
-from django.views import View
-
 from . import services
 from .models import Promotion
 
@@ -34,11 +31,13 @@ def promotion_create(request):
     if request.POST.get("starts_at"):
         from django.utils.dateparse import parse_datetime
 
-        promo.starts_at = parse_datetime(request.POST["starts_at"]); promo.save(update_fields=["starts_at"])
+        promo.starts_at = parse_datetime(request.POST["starts_at"])
+        promo.save(update_fields=["starts_at"])
     if request.POST.get("ends_at"):
         from django.utils.dateparse import parse_datetime
 
-        promo.ends_at = parse_datetime(request.POST["ends_at"]); promo.save(update_fields=["ends_at"])
+        promo.ends_at = parse_datetime(request.POST["ends_at"])
+        promo.save(update_fields=["ends_at"])
     messages.success(request, "Promotion created.")
     return redirect("promotions:list")
 

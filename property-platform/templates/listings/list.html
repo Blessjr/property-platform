@@ -130,6 +130,14 @@
   {{ map_properties|json_script:"property-map-data" }}
 </section>
 
+<!-- Recommended for you -->
+{% if recommendations %}
+<section class="mt-14" id="recommended">
+  <div class="mb-5"><p class="text-sm font-semibold text-emerald-700">{% trans "Recommended for you" %}</p><h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Picked for your interests" %}</h2></div>
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{% for l in recommendations %}{% include "components/listing_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
 <!-- Featured -->
 <section id="featured" class="mt-14 scroll-mt-6">
   <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -235,7 +243,7 @@
     <h2 class="mt-1 text-xl font-bold text-slate-900">{% trans "Reach people looking for their next home." %}</h2>
     <p class="mt-1 text-sm text-slate-600">{% trans "Sign in to your owner account to add a property, or contact us to request access." %}</p>
   </div>
-  <a href="/owner/accounts/login/" class="shrink-0 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "List a property" %}</a>
+  <a href="/accounts/login/" class="shrink-0 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "List a property" %}</a>
 </section>
 {% endblock %}
 

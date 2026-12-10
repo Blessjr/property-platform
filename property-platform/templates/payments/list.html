@@ -1,0 +1,9 @@
+{% extends "layouts/dashboard.html" %}
+{% load formatting %}
+{% block content %}
+<div class="space-y-3">
+  {% for t in transactions %}
+  <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex flex-wrap justify-between gap-2"><span class="font-semibold">{{ t.reference }}</span><span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs">{{ t.get_status_display }}</span></div><p class="mt-1 text-sm text-slate-500">{{ t.amount|money:t.currency }} · {{ t.get_method_display }} · {{ t.get_kind_display }} · {{ t.created_at|date:"d M Y, H:i" }}</p></article>
+  {% empty %}<p class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No transactions.</p>{% endfor %}
+</div>
+{% endblock %}

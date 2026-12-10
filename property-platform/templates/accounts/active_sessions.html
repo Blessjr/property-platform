@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard.html" %}
+{% load i18n %}
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-4">
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{% trans "Active sessions" %}</h2>
+    <p class="mt-1 text-xs text-slate-500">{% trans "Devices and browsers currently signed in. Session secrets are never displayed." %}</p>
+
+    <ul class="mt-4 space-y-2">
+      {% for session in sessions %}
+      <li class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-3">
+        <div>
+          <p class="text-sm font-medium text-slate-800">
+            {% if session.current %}{% trans "This device" %}{% else %}{% trans "Signed-in session" %}{% endif %}
+            {% if session.current %}<span class="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">{% trans "current" %}</span>{% endif %}
+          </p>
+          <p class="mt-0.5 text-xs text-slate-500">{% trans "Expires" %} {{ session.expires_at }}</p>
+        </div>
+        {% if not session.current %}
+        <form method="post" action="{% url 'accounts:revoke_session' %}">{% csrf_token %}
+          <input type="hidden" name="session_id" value="{{ session.session_id }}">
+          <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">{% trans "Sign out session" %}</button>
+        </form>
+        {% endif %}
+      </li>
+      {% empty %}
+      <li class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">{% trans "No active sessions found." %}</li>
+      {% endfor %}
+    </ul>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <form method="post" action="{% url 'accounts:revoke_other_sessions' %}">{% csrf_token %}
+        <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">{% trans "Sign out everywhere else" %}</button>
+      </form>
+      <a href="{% url 'accounts:two_factor_setup' %}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">{% trans "Two-factor authentication" %}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

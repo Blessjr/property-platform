@@ -3,6 +3,7 @@
 
 Usage: python tools/msgfmt.py locale/ar/LC_MESSAGES/django.po
 """
+
 import struct
 import sys
 from pathlib import Path
@@ -71,21 +72,21 @@ def parse_po(text):
         if s.startswith("msgctxt"):
             if msgid is not None:
                 flush()
-            msgctxt, i = _read_block(lines, i, _unquote(s[len("msgctxt"):]))
+            msgctxt, i = _read_block(lines, i, _unquote(s[len("msgctxt") :]))
             continue
         if s.startswith("msgid_plural"):
-            msgid_plural, i = _read_block(lines, i, _unquote(s[len("msgid_plural"):]))
+            msgid_plural, i = _read_block(lines, i, _unquote(s[len("msgid_plural") :]))
             continue
         if s.startswith("msgid"):
             if msgid is not None:
                 flush()
-            msgid, i = _read_block(lines, i, _unquote(s[len("msgid"):]))
+            msgid, i = _read_block(lines, i, _unquote(s[len("msgid") :]))
             continue
         if s.startswith("msgstr"):
-            rest = s[len("msgstr"):].strip()
+            rest = s[len("msgstr") :].strip()
             if rest.startswith("["):
-                idx = int(rest[1:rest.index("]")])
-                first = _unquote(rest[rest.index("]") + 1:])
+                idx = int(rest[1 : rest.index("]")])
+                first = _unquote(rest[rest.index("]") + 1 :])
             else:
                 idx = 0
                 first = _unquote(rest)

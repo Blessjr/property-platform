@@ -1,4 +1,5 @@
 """Calendar app: events, recurring events, staff, service, assigned staff, scheduling."""
+
 from __future__ import annotations
 
 from django.conf import settings
@@ -62,3 +63,26 @@ class CalendarEvent(TimeStampedModel):
 
     def __str__(self):
         return f"{self.title} @ {self.starts_at:%Y-%m-%d %H:%M}"
+
+
+class GoogleCalendarConnection(TimeStampedModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="google_calendar")
+    calendar_id = models.CharField(max_length=255, default="primary", blank=True)
+    access_token = models.TextField(blank=True, editable=False)  # never rendered
+    refresh_token = models.TextField(blank=True, editable=False)
+    token_expiry = models.DateTimeField(null=True, blank=True)
+    sync_enabled = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Google Calendar ({self.user})"
+
+    def has_credentials(self):
+        return bool(self.refresh_token or self.access_token)
+
+
+class GoogleEventLink(TimeStampedModel):
+    event = models.OneToOneField(CalendarEvent, on_delete=models.CASCADE, related_name="google_link")
+    remote_event_id = models.CharField(max_length=255, blank=True)
+    calendar_id = models.CharField(max_length=255, default="primary", blank=True)
+    synced_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True, max_length=500)

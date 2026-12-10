@@ -23,7 +23,7 @@ One shared listing system + **category-specific attributes** (`attributes` JSON)
 - **Land:** `LAND` — area_m2, land_use (residential/commercial/agricultural/industrial).
 - **Car spare parts:** `CAR_SPARE_PARTS` — part_number, compatible_with, condition, stock, warranty.
 - **Other.** Type **SALE / RENT**.
-Nav: Home · Properties · Cars · Land · Spare Parts · Map Search · About Us · Contact · Sign in/Register · **Sell or Advertise**. Search works without an account.
+Nav: **Home · Browse Properties · Cars · Land · Spare Parts · Map Search · About Us · Contact Us · Sign In · Create Account**. Search works without an account. One unified Sign In routes Client, Owner/Agent, Admin, and Superadmin users to their permitted dashboard; new public registration creates Client accounts. **Sell or Advertise** appears for eligible authenticated sellers or when multi-seller mode permits it.
 
 ## Single owner + superadmin
 Public sign-up (`/client/accounts/register/`) **always creates a client account**; it cannot self-elevate.

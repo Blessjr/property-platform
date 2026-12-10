@@ -5,6 +5,7 @@ Development-only helper. The demo images are committed so `seed_demo_data.py`
 works offline; re-run this only when you want fresh photos. Downloads real,
 royalty-free (Unsplash-licensed) images from `images.unsplash.com` by photo ID.
 """
+
 import ssl
 import urllib.request
 from pathlib import Path

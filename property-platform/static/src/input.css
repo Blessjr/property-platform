@@ -369,3 +369,208 @@
 .dashboard-shell .hover\:text-emerald-800:hover {
   color: var(--dashboard-strong);
 }
+
+@layer components {
+  /* ------------------------------- Navigation ------------------------------- */
+  .propertyhub-navbar {
+    color: #1e293b;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .nav-menu-panel {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .nav-links,
+  .nav-actions {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .nav-actions {
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .nav-menu-link,
+  .nav-menu-link--button,
+  .nav-sign-in,
+  .nav-create-account,
+  .nav-user-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    max-width: 100%;
+    border-radius: 0.625rem;
+    padding: 0.55rem 0.75rem;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-align: center;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .nav-menu-link,
+  .nav-menu-link--button {
+    justify-content: flex-start;
+  }
+
+  .nav-menu-link:hover,
+  .nav-menu-link--button:hover,
+  .nav-user-link:hover {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .nav-menu-link--active {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 #1d4ed8;
+  }
+
+  .nav-menu-link--button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .nav-menu-link--dashboard {
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+
+  .nav-logout-form {
+    width: 100%;
+  }
+
+  .nav-sign-in {
+    border: 1px solid #1d4ed8;
+    background: #fff;
+    color: #1d4ed8;
+    font-weight: 600;
+    padding-inline: 1rem;
+  }
+
+  .nav-sign-in:hover {
+    background: #eff6ff;
+    color: #1e40af;
+  }
+
+  .nav-create-account {
+    border: 1px solid #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+    font-weight: 600;
+    padding-inline: 1rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+  }
+
+  .nav-create-account:hover {
+    background: #1e40af;
+    border-color: #1e40af;
+    color: #fff;
+  }
+
+  .nav-user-link {
+    justify-content: flex-start;
+    color: #475569;
+  }
+
+  .nav-user-name {
+    min-width: 0;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-language select {
+    width: auto;
+    max-width: 8.5rem;
+    min-height: 2.75rem;
+    border-radius: 0.625rem;
+    border-color: #cbd5e1;
+    background-color: #fff;
+    padding: 0.4rem 1.75rem 0.4rem 0.65rem;
+    color: #334155;
+    font-size: 0.8125rem;
+  }
+
+  .nav-toggle-icon-open,
+  .nav-toggle-icon-close {
+    display: inline-flex;
+  }
+
+  @media (min-width: 1280px) {
+    .nav-links,
+    .nav-actions {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .nav-links {
+      flex: 1 1 auto;
+      justify-content: center;
+      gap: 0.125rem;
+    }
+
+    .nav-links .nav-menu-link {
+      flex-shrink: 0;
+      justify-content: center;
+      padding-inline: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .nav-actions {
+      flex: 0 0 auto;
+      justify-content: flex-end;
+      gap: 0.375rem;
+      padding-bottom: 0;
+    }
+
+    .nav-actions .nav-menu-link,
+    .nav-actions .nav-menu-link--button,
+    .nav-actions .nav-user-link,
+    .nav-actions .nav-sign-in,
+    .nav-actions .nav-create-account {
+      flex-shrink: 0;
+    }
+
+    .nav-menu-link--button,
+    .nav-logout-form,
+    .nav-menu-link--button {
+      width: auto;
+    }
+
+    .nav-menu-panel {
+      margin-inline: 0.5rem;
+    }
+
+    .nav-menu-link--active {
+      box-shadow: inset 0 -2px 0 #1d4ed8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-menu-link,
+    .nav-menu-link--button,
+    .nav-sign-in,
+    .nav-create-account,
+    .nav-user-link,
+    .nav-toggle {
+      transition-duration: 0.01ms;
+    }
+  }
+}

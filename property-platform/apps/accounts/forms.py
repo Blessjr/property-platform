@@ -111,7 +111,42 @@ class ProfileForm(InternationalPhoneFormMixin, TailwindFormMixin, forms.ModelFor
 
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "email", "phone", "avatar")
+        fields = (
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "avatar",
+            "preferred_language",
+            "preferred_currency",
+        )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from django.conf import settings
+
+        from apps.core.mixins import INPUT_CLASSES
+        from apps.currency.services import supported_currency_choices
+
+        instance = kwargs.get("instance")
+        language_choices = list(getattr(settings, "LANGUAGES", [("en", "English"), ("fr", "French"), ("ar", "Arabic")]))
+        current_language = getattr(instance, "preferred_language", "en") if instance else "en"
+        current_currency = getattr(instance, "preferred_currency", "AED") if instance else "AED"
+
+        self.fields["preferred_language"] = forms.ChoiceField(
+            choices=language_choices,
+            required=False,
+            initial=current_language or "en",
+            label="Preferred language",
+        )
+        self.fields["preferred_language"].widget.attrs["class"] = INPUT_CLASSES
+        self.fields["preferred_currency"] = forms.ChoiceField(
+            choices=supported_currency_choices(),
+            required=False,
+            initial=current_currency or "AED",
+            label="Preferred currency",
+        )
+        self.fields["preferred_currency"].widget.attrs["class"] = INPUT_CLASSES
 
     def clean_avatar(self):
         avatar = self.cleaned_data.get("avatar")
@@ -119,10 +154,59 @@ class ProfileForm(InternationalPhoneFormMixin, TailwindFormMixin, forms.ModelFor
             raise forms.ValidationError("Profile images must be 5 MB or smaller.")
         return avatar
 
+    def clean_preferred_language(self):
+        return self.cleaned_data.get("preferred_language") or "en"
+
+    def clean_preferred_currency(self):
+        return (self.cleaned_data.get("preferred_currency") or "AED").upper()
+
 
 class OwnerProfileForm(TailwindFormMixin, forms.ModelForm):
     class Meta:
         model = OwnerProfile
-        fields = ("display_name", "bio", "logo")
+        fields = (
+            "display_name",
+            "bio",
+            "logo",
+            "business_name",
+            "business_registration",
+            "trade_license",
+            "office_address",
+            "website",
+            "social_media",
+            "operating_hours",
+            "available_marketplace_categories",
+        )
         widgets = {"bio": forms.Textarea(attrs={"rows": 3})}
         labels = {"display_name": "Public name (shown to clients)", "logo": "Logo / photo"}
+
+
+class SellerRegisterForm(InternationalPhoneFormMixin, TailwindFormMixin, UserCreationForm):
+    """Public seller registration '” only enabled when `SINGLE_OWNER_MODE` is off."""
+
+    email = forms.EmailField(required=True)
+    phone_region = phone_region_field()
+    business_name = forms.CharField(required=False, max_length=200, label="Business name")
+    business_registration = forms.CharField(required=False, max_length=120, label="Business registration number")
+    trade_license = forms.CharField(required=False, max_length=120, label="Trade license number")
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username", "email", "phone")
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.role = User.Role.OWNER
+        if commit:
+            user.save()
+            self.save_m2m()
+            profile, _ = OwnerProfile.objects.get_or_create(user=user, defaults={"display_name": user.get_username()})
+            profile.business_name = self.cleaned_data.get("business_name", "")
+            profile.business_registration = self.cleaned_data.get("business_registration", "")
+            profile.trade_license = self.cleaned_data.get("trade_license", "")
+            if self.cleaned_data.get("business_name"):
+                profile.display_name = self.cleaned_data["business_name"][:120]
+            if profile.business_registration or profile.trade_license or profile.business_name:
+                profile.verification_status = "PENDING"
+            profile.save()
+        return user
