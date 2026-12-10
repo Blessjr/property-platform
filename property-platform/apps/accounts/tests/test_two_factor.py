@@ -113,9 +113,82 @@ def test_two_factor_setup_confirm_disable(client):
 
 
 @pytest.mark.django_db
+def test_remember_me_extends_session_without_two_factor(client):
+    user = User.objects.create_user(username="remember_me", email="remember_me@example.com", password="S3cret!Passw0rd")
+    r = client.post(
+        reverse("accounts:login"),
+        {"username": user.username, "password": "S3cret!Passw0rd", "remember": "on"},
+    )
+    assert r.status_code == 302
+    session = client.session
+    assert session.get_expiry_age() > 29 * 24 * 60 * 60
+
+
+@pytest.mark.django_db
 def test_accounts_without_two_factor_login_normally(client):
     user = User.objects.create_user(username="no2fa", email="no2fa@example.com", password="S3cret!Passw0rd")
     r = client.post(reverse("accounts:login"), {"username": "no2fa", "password": "S3cret!Passw0rd"})
     assert r.status_code == 302
     assert client.session.get("_auth_user_id") == str(user.pk)
     assert not client.session.get("two_factor_user_id")
+
+
+def _create_two_factor_user(username):
+    user = User.objects.create_user(username=username, email=f"{username}@example.com", password="S3cret!Passw0rd")
+    secret = generate_secret()
+    TwoFactorSecret.objects.create(user=user, secret=secret, enabled=True, confirmed=True, backup_codes=[])
+    return user, secret
+
+
+@pytest.mark.django_db
+def test_two_factor_preserves_safe_next_and_remember(client):
+    user, secret = _create_two_factor_user("twofa_next_safe")
+    safe_next = "/client/dashboard/me/"
+    r = client.post(
+        reverse("accounts:login") + "?next=" + safe_next,
+        {"username": user.username, "password": "S3cret!Passw0rd", "remember": "on"},
+    )
+    assert r.status_code == 200
+    assert client.session.get("two_factor_next") == safe_next
+    assert client.session.get("two_factor_remember") is True
+
+    r = client.post(reverse("accounts:two_factor_verify"), {"code": totp(secret)})
+    assert r.status_code == 302
+    assert r["Location"] == safe_next
+    session = client.session
+    assert session.get_expiry_age() > 29 * 24 * 60 * 60
+    assert not session.get("two_factor_next")
+    assert not session.get("two_factor_remember")
+
+
+@pytest.mark.django_db
+def test_two_factor_rejects_unsafe_next(client):
+    user, secret = _create_two_factor_user("twofa_next_unsafe")
+    r = client.post(
+        reverse("accounts:login") + "?next=https://evil.example/steal",
+        {"username": user.username, "password": "S3cret!Passw0rd"},
+    )
+    assert r.status_code == 200
+    r = client.post(reverse("accounts:two_factor_verify"), {"code": totp(secret)})
+    assert r.status_code == 302
+    assert r["Location"] == reverse("dashboard:index")
+    assert "evil.example" not in r["Location"]
+
+
+@pytest.mark.django_db
+def test_two_factor_invalid_code_keeps_safe_next_and_remember_pending(client):
+    user, secret = _create_two_factor_user("twofa_next_invalid")
+    safe_next = "/dashboard/me/"
+    client.post(
+        reverse("accounts:login") + "?next=" + safe_next,
+        {"username": user.username, "password": "S3cret!Passw0rd", "remember": "on"},
+    )
+    r = client.post(reverse("accounts:two_factor_verify"), {"code": "not-a-code"})
+    assert r.status_code == 200
+    session = client.session
+    assert session.get("two_factor_next") == safe_next
+    assert session.get("two_factor_remember") is True
+
+    r = client.post(reverse("accounts:two_factor_verify"), {"code": totp(secret)})
+    assert r.status_code == 302
+    assert r["Location"] == safe_next

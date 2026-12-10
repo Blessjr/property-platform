@@ -44,8 +44,10 @@ class SiteLoginView(LoginView):
                 backends[0] if backends else "django.contrib.auth.backends.ModelBackend"
             )
             self.request.session["two_factor_remember"] = bool(form.cleaned_data.get("remember", False))
+            self.request.session["two_factor_next"] = self.request.POST.get("next") or self.request.GET.get("next") or ""
             return render(self.request, "accounts/two_factor_verify.html", {"page_title": "Two-factor authentication"})
         response = super().form_valid(form)
+        self.request.session.set_expiry(60 * 60 * 24 * 30 if form.cleaned_data.get("remember", False) else None)
         if getattr(user, "preferred_language", ""):
             self.request.session["_language"] = user.preferred_language
         return response
@@ -224,6 +226,7 @@ def two_factor_verify(request):
     user_id = request.session.get("two_factor_user_id")
     workspace = request.session.get("two_factor_workspace")
     backend = request.session.get("two_factor_backend")
+    requested_next = request.session.get("two_factor_next", "")
     if not user_id:
         return redirect("accounts:login")
     user = User.objects.filter(pk=user_id, is_active=True).first()
@@ -232,6 +235,7 @@ def two_factor_verify(request):
         request.session.pop("two_factor_workspace", None)
         request.session.pop("two_factor_backend", None)
         request.session.pop("two_factor_remember", None)
+        request.session.pop("two_factor_next", None)
         return redirect("accounts:login")
     tf = TwoFactorSecret.objects.filter(user=user, enabled=True, confirmed=True).first()
     code = (request.POST.get("code") or "").strip()
@@ -251,14 +255,26 @@ def two_factor_verify(request):
     request.session.pop("two_factor_user_id", None)
     request.session.pop("two_factor_workspace", None)
     request.session.pop("two_factor_backend", None)
-    request.session.pop("two_factor_remember", None)
+    remember = bool(request.session.pop("two_factor_remember", False))
+    request.session.pop("two_factor_next", None)
 
     from django.conf import settings
 
     backends = list(getattr(settings, "AUTHENTICATION_BACKENDS", []) or ["django.contrib.auth.backends.ModelBackend"])
     login(request, user, backend=backend or backends[0] or "django.contrib.auth.backends.ModelBackend")
+    request.session.set_expiry(60 * 60 * 24 * 30 if remember else None)
     if getattr(user, "preferred_language", ""):
         request.session["_language"] = user.preferred_language
+
+    if requested_next:
+        from django.utils.http import url_has_allowed_host_and_scheme
+
+        if url_has_allowed_host_and_scheme(
+            requested_next,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(requested_next)
 
     view = SiteLoginView()
     view.request = request
