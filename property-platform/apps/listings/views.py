@@ -14,7 +14,7 @@ from apps.messaging.models import Conversation
 from apps.social.models import Review
 
 from .forms import SearchFilterForm
-from .models import Favorite, Listing
+from .models import Favorite, Listing, ListingView
 from .services.map import map_properties_for
 from .services.search import search
 from .services.suggestions import recently_searched, recently_viewed, record_recently_searched, record_recently_viewed, search_suggestions
@@ -86,6 +86,15 @@ def listing_detail(request, pk):
         raise Http404
     if listing.is_published and not (user.is_authenticated and listing.owner_id == user.pk):
         Listing.objects.filter(pk=pk).update(views=F("views") + 1)
+        session_key = request.session.session_key or ""
+        if not session_key:
+            request.session.save()
+            session_key = request.session.session_key or ""
+        ListingView.objects.create(
+            listing=listing,
+            viewer=user if user.is_authenticated else None,
+            session_key=session_key,
+        )
 
     profile = getattr(listing.owner, "owner_profile", None)
     social_links = []

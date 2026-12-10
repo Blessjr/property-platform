@@ -21,14 +21,21 @@ from apps.listings.models import Listing
 from apps.social.models import Review
 
 
-def _daily_series(queryset, field, days=14):
-    """Return list of {'date':..., 'n':...} for last `days`, zero-filled, oldest first."""
+def _daily_series(queryset, field, days=14, start_date=None, end_date=None):
+    """Return zero-filled daily counts for `days`, or an explicit `start_date`/`end_date`."""
     today = timezone.localdate()
-    start = today - timedelta(days=days - 1)
-    rows = queryset.filter(**{f"{field}__date__gte": start}).annotate(day=TruncDate(field)).values("day").annotate(n=Count("id")).order_by("day")
+    end = end_date or today
+    start = start_date or (end - timedelta(days=days - 1))
+    rows = (
+        queryset.filter(**{f"{field}__date__gte": start, f"{field}__date__lte": end})
+        .annotate(day=TruncDate(field, tzinfo=timezone.get_current_timezone()))
+        .values("day")
+        .annotate(n=Count("id"))
+        .order_by("day")
+    )
     found = {row["day"]: row["n"] for row in rows}
     series = []
-    for i in range(days):
+    for i in range(max((end - start).days + 1, 1)):
         day = start + timedelta(days=i)
         series.append({"date": day, "n": found.get(day, 0)})
     return series
@@ -38,14 +45,60 @@ def _max(series):
     return max((p["n"] for p in series), default=0) or 1
 
 
+def _period_change(queryset, field, days=7):
+    now = timezone.now()
+    current_start = now - timedelta(days=days)
+    previous_start = now - timedelta(days=days * 2)
+    current = queryset.filter(**{f"{field}__gte": current_start}).count()
+    previous = queryset.filter(**{f"{field}__gte": previous_start, f"{field}__lt": current_start}).count()
+    if previous == 0:
+        return None
+    return round((current - previous) / previous * 100, 1)
+
+
 def status_breakdown():
     rows = Listing.objects.values("status").annotate(n=Count("id"))
     return {row["status"]: row["n"] for row in rows}
 
 
 def category_breakdown():
-    rows = Listing.objects.values("category").annotate(n=Count("id")).order_by("-n")
-    return list(rows)
+    rows = list(Listing.objects.values("category").annotate(n=Count("id")).order_by("-n"))
+    labels = dict(Listing.Category.choices)
+    for row in rows:
+        row["label"] = labels.get(row["category"], str(row["category"]).replace("_", " ").title())
+    return rows
+
+
+def location_breakdown():
+    rows = list(Listing.objects.values("city").annotate(n=Count("id")).order_by("-n", "city")[:8])
+    return [{"location": row["city"] or "Unspecified", "n": row["n"]} for row in rows]
+
+
+def filtered_listing_analytics(category="", location="", listing_type=""):
+    listings = Listing.objects.all()
+    if category in dict(Listing.Category.choices):
+        listings = listings.filter(category=category)
+    if location:
+        listings = listings.filter(city__icontains=location.strip())
+    if listing_type in dict(Listing.Type.choices):
+        listings = listings.filter(listing_type=listing_type)
+
+    labels = dict(Listing.Category.choices)
+    category_rows = list(listings.values("category").annotate(n=Count("id")).order_by("-n"))
+    for row in category_rows:
+        row["label"] = labels.get(row["category"], str(row["category"]).replace("_", " ").title())
+    location_rows = list(listings.values("city").annotate(n=Count("id")).order_by("-n", "city")[:8])
+    status_rows = list(listings.values("status").annotate(n=Count("id")).order_by("-n"))
+    return {
+        "total": listings.count(),
+        "published": listings.filter(status=Listing.Status.PUBLISHED).count(),
+        "sold": listings.filter(status=Listing.Status.SOLD).count(),
+        "rented": listings.filter(status=Listing.Status.RENTED).count(),
+        "views": listings.aggregate(total=Sum("views"))["total"] or 0,
+        "category_breakdown": category_rows,
+        "location_breakdown": [{"location": row["city"] or "Unspecified", "n": row["n"]} for row in location_rows],
+        "status_breakdown": status_rows,
+    }
 
 
 def currency_totals():
@@ -63,7 +116,7 @@ def currency_totals():
     return list(rows)
 
 
-def monitoring_snapshot(user, days=14):
+def monitoring_snapshot(user, days=14, start_date=None, end_date=None):
     now = timezone.now()
     week_ago = now - timedelta(days=7)
     month_ago = now - timedelta(days=30)
@@ -75,9 +128,12 @@ def monitoring_snapshot(user, days=14):
     active_listings = Listing.objects.filter(status=Listing.Status.PUBLISHED)
 
     # Activity series
-    users_series = _daily_series(User.objects.all(), "date_joined", days)
-    listings_series = _daily_series(Listing.objects.all(), "created_at", days)
-    inquiries_series = _daily_series(Inquiry.objects.all(), "created_at", days)
+    today = timezone.localdate()
+    chart_start = start_date or (today - timedelta(days=days - 1))
+    chart_end = end_date or today
+    users_series = _daily_series(User.objects.all(), "date_joined", days, start_date=chart_start, end_date=chart_end)
+    listings_series = _daily_series(Listing.objects.all(), "created_at", days, start_date=chart_start, end_date=chart_end)
+    inquiries_series = _daily_series(Inquiry.objects.all(), "created_at", days, start_date=chart_start, end_date=chart_end)
 
     recent_activity = LogEntry.objects.select_related("user", "content_type").order_by("-action_time")
     if getattr(user, "is_website_admin", False) and not user.is_superuser:
@@ -93,6 +149,7 @@ def monitoring_snapshot(user, days=14):
                 "label": "Registered users",
                 "value": User.objects.count(),
                 "trend": User.objects.filter(date_joined__gte=week_ago).count(),
+                "trend_pct": _period_change(User.objects.all(), "date_joined"),
                 "trend_label": "+7d",
                 "href": "dashboard:user_management",
                 "tone": "brand",
@@ -102,6 +159,7 @@ def monitoring_snapshot(user, days=14):
                 "label": "Clients",
                 "value": User.objects.filter(role=User.Role.CLIENT, is_superuser=False).count(),
                 "trend": User.objects.filter(role=User.Role.CLIENT, is_superuser=False, date_joined__gte=week_ago).count(),
+                "trend_pct": _period_change(User.objects.filter(role=User.Role.CLIENT, is_superuser=False), "date_joined"),
                 "trend_label": "+7d",
                 "href": "dashboard:user_management",
                 "tone": "brand",
@@ -119,6 +177,7 @@ def monitoring_snapshot(user, days=14):
                 "label": "Listings",
                 "value": Listing.objects.count(),
                 "trend": Listing.objects.filter(created_at__gte=week_ago).count(),
+                "trend_pct": _period_change(Listing.objects.all(), "created_at"),
                 "trend_label": "+7d",
                 "href": "dashboard:owner_listings",
                 "tone": "brand",
@@ -130,6 +189,38 @@ def monitoring_snapshot(user, days=14):
                 "trend": None,
                 "href": "dashboard:owner_listings",
                 "tone": "green",
+            },
+            {
+                "key": "sold",
+                "label": "Sold properties",
+                "value": Listing.objects.filter(status=Listing.Status.SOLD).count(),
+                "trend": None,
+                "href": "dashboard:owner_listings",
+                "tone": "brand",
+            },
+            {
+                "key": "rented",
+                "label": "Rented properties",
+                "value": Listing.objects.filter(status=Listing.Status.RENTED).count(),
+                "trend": None,
+                "href": "dashboard:owner_listings",
+                "tone": "brand",
+            },
+            {
+                "key": "inactive",
+                "label": "Pending / inactive",
+                "value": Listing.objects.exclude(status=Listing.Status.PUBLISHED).count(),
+                "trend": None,
+                "href": "dashboard:owner_listings",
+                "tone": "amber",
+            },
+            {
+                "key": "property_views",
+                "label": "Property views",
+                "value": Listing.objects.aggregate(total_views=Sum("views"))["total_views"] or 0,
+                "trend": None,
+                "href": "dashboard:owner_listings",
+                "tone": "brand",
             },
             {
                 "key": "pending",
@@ -144,13 +235,28 @@ def monitoring_snapshot(user, days=14):
                 "label": "Inquiries",
                 "value": Inquiry.objects.count(),
                 "trend": Inquiry.objects.filter(created_at__gte=week_ago).count(),
+                "trend_pct": _period_change(Inquiry.objects.all(), "created_at"),
                 "trend_label": "+7d",
                 "href": "dashboard:admin_inquiries",
                 "tone": "brand",
             },
             {"key": "support", "label": "Open support", "value": open_support.count(), "trend": None, "href": "dashboard:support", "tone": "amber"},
-            {"key": "viewings", "label": "Viewings", "value": Appointment.objects.count(), "trend": None, "tone": "brand"},
-            {"key": "applications", "label": "Applications", "value": Application.objects.count(), "trend": None, "tone": "brand"},
+            {
+                "key": "viewings",
+                "label": "Viewing appointments",
+                "value": Appointment.objects.count(),
+                "trend": None,
+                "href": "appointments:incoming",
+                "tone": "brand",
+            },
+            {
+                "key": "applications",
+                "label": "Applications",
+                "value": Application.objects.count(),
+                "trend": None,
+                "href": "applications:incoming",
+                "tone": "brand",
+            },
             {
                 "key": "reviews",
                 "label": "Pending reviews",
@@ -177,13 +283,34 @@ def monitoring_snapshot(user, days=14):
         },
         # Charts (CSS bar charts; no JS dependency)
         "charts": [
-            {"title": "New users", "series": users_series, "max": _max(users_series), "href": "dashboard:user_management"},
-            {"title": "New listings", "series": listings_series, "max": _max(listings_series), "href": "dashboard:owner_listings"},
-            {"title": "New inquiries", "series": inquiries_series, "max": _max(inquiries_series), "href": "dashboard:admin_inquiries"},
+            {
+                "title": "New users",
+                "series": users_series,
+                "max": _max(users_series),
+                "href": "dashboard:user_management",
+                "total": sum(p["n"] for p in users_series),
+            },
+            {
+                "title": "New listings",
+                "series": listings_series,
+                "max": _max(listings_series),
+                "href": "dashboard:owner_listings",
+                "total": sum(p["n"] for p in listings_series),
+            },
+            {
+                "title": "New inquiries",
+                "series": inquiries_series,
+                "max": _max(inquiries_series),
+                "href": "dashboard:admin_inquiries",
+                "total": sum(p["n"] for p in inquiries_series),
+            },
         ],
+        "chart_start": chart_start,
+        "chart_end": chart_end,
         # Breakdowns
         "listing_status": status_breakdown(),
         "category_breakdown": category_breakdown(),
+        "location_breakdown": location_breakdown(),
         "currency_totals": currency_totals(),
         # System health
         "system": {

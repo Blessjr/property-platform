@@ -1,0 +1,6 @@
+<div class="dashboard-empty" role="status">
+  <span class="dashboard-empty-icon" aria-hidden="true">{{ icon|default:"—" }}</span>
+  <p class="font-semibold text-slate-800">{{ title }}</p>
+  {% if body %}<p class="mt-1 text-sm text-slate-500">{{ body }}</p>{% endif %}
+  {% if href %}<a href="{{ href }}" class="dashboard-empty-action">{{ action_label|default:"Continue" }}</a>{% endif %}
+</div>

@@ -2,31 +2,28 @@
 {% load formatting %}
 {% block content %}
 <div class="mb-6 flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-6 text-white shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-7">
-  <div>
-    <p class="text-sm text-emerald-100">Your listings, all in one place</p>
+  <div class="min-w-0">
+    <p class="text-sm text-emerald-100">Welcome back, {{ user.get_short_name|default:user.get_username }}</p>
     <h2 class="mt-1 text-xl font-semibold">Business overview</h2>
-    <p class="mt-1 text-sm text-emerald-50">Review property performance and stay on top of client requests.</p>
+    <p class="mt-1 text-sm text-emerald-50">Listing performance, recent activity and requests waiting for your response.</p>
   </div>
   <a href="{% url 'dashboard:owner_listing_create' %}" class="inline-flex shrink-0 justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Create a listing</a>
 </div>
 
-<div class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-5">
-  <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-    <p class="text-3xl font-bold text-slate-900">{{ client_count }}</p><p class="mt-1 text-sm text-slate-500">{% if user.is_superuser %}Registered clients{% else %}Clients who inquired{% endif %}</p>
-  </div>
-  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
-    <p class="text-3xl font-bold text-slate-900">{{ listing_count }}</p><p class="mt-1 text-sm text-slate-500">Total listings</p>
-  </a>
-  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
-    <p class="text-3xl font-bold text-emerald-700">{{ published_count }}</p><p class="mt-1 text-sm text-slate-500">Published</p>
-  </a>
-  <a href="{% url 'dashboard:owner_listings' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
-    <p class="text-3xl font-bold text-amber-600">{{ pending_count }}</p><p class="mt-1 text-sm text-slate-500">Awaiting review</p>
-  </a>
-  <a href="{% url 'dashboard:owner_inquiries' %}" class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300">
-    <p class="text-3xl font-bold text-slate-900">{{ inquiry_count }}</p><p class="mt-1 text-sm text-slate-500">Guest inquiries</p>
-  </a>
-</div>
+<section aria-label="Business statistics" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="users" %}</span><span><strong>{{ client_count }}</strong><small>{% if user.is_superuser %}Registered clients{% else %}Clients who inquired{% endif %}</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="properties" %}</span><span><strong>{{ listing_count }}</strong><small>Total listings</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="overview" %}</span><span><strong>{{ active_count }}</strong><small>Active listings</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="reviews" %}</span><span><strong>{{ published_count }}</strong><small>Published</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="inquiries" %}</span><span><strong>{{ pending_count }}</strong><small>Awaiting review</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="properties" %}</span><span><strong>{{ sold_count }}</strong><small>Sold properties</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="properties" %}</span><span><strong>{{ rented_count }}</strong><small>Rented properties</small></span></a>
+  <a href="{% url 'dashboard:owner_listings' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="reports" %}</span><span><strong>{{ views_total }}</strong><small>Total property views</small></span></a>
+  <a href="{% url 'dashboard:owner_inquiries' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="inquiries" %}</span><span><strong>{{ inquiry_count }}</strong><small>Guest inquiries</small></span></a>
+  <a href="{% url 'appointments:incoming' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="calendar" %}</span><span><strong>{{ requested_visits }}</strong><small>Pending viewing requests</small></span></a>
+  <a href="{% url 'messaging:inbox' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="messages" %}</span><span><strong>{{ unread_messages }}</strong><small>Unread messages</small></span></a>
+  <a href="{% url 'dashboard:owner_inquiries' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="reports" %}</span><span><strong>{% if engagement_rate is None %}—{% else %}{{ engagement_rate }}%{% endif %}</strong><small>Listing engagement rate</small></span></a>
+</section>
 
 <section class="mb-6 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
   <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -48,6 +45,79 @@
     {% endfor %}
   </div>
 </section>
+
+<section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6" aria-labelledby="property-performance-heading">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 id="property-performance-heading" class="text-lg font-semibold text-slate-900">Property performance analytics</h2>
+      <p class="mt-1 text-sm text-slate-500">Real listing views, inquiries, favorites, viewings, applications and listing activity for matching listings.</p>
+    </div>
+  </div>
+
+  <form method="get" class="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-5">
+    <label class="text-xs font-medium text-slate-600">Date range
+      <select name="range" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+        <option value="7d" {% if performance_period == "7d" %}selected{% endif %}>Last 7 days</option>
+        <option value="30d" {% if performance_period == "30d" %}selected{% endif %}>Last 30 days</option>
+        <option value="90d" {% if performance_period == "90d" %}selected{% endif %}>Last 90 days</option>
+        <option value="12m" {% if performance_period == "12m" %}selected{% endif %}>Last 12 months</option>
+        <option value="custom" {% if performance_period == "custom" %}selected{% endif %}>Custom date range</option>
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Property type
+      <select name="property_type" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+        <option value="">All property types</option>
+        {% for value, label in category_choices %}<option value="{{ value }}" {% if request.GET.property_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Listing type
+      <select name="listing_type" class="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="">Sale + rental</option><option value="SALE" {% if request.GET.listing_type == "SALE" %}selected{% endif %}>For sale</option><option value="RENT" {% if request.GET.listing_type == "RENT" %}selected{% endif %}>For rent</option></select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Location
+      <input type="search" name="location" value="{{ request.GET.location }}" placeholder="Dubai Marina" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+    </label>
+    <div class="flex flex-wrap items-end gap-2"><button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Apply filters</button><a href="{% url 'dashboard:owner_home' %}" class="rounded-lg border border-slate-300 px-3 py-2 text-xs">Reset</a></div>
+    <label class="text-xs font-medium text-slate-600 sm:col-span-2">Start date
+      <input type="date" name="start" value="{{ request.GET.start }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+    </label>
+    <label class="text-xs font-medium text-slate-600 sm:col-span-2">End date
+      <input type="date" name="end" value="{{ request.GET.end }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+    </label>
+  </form>
+
+  <div class="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{{ performance_totals.views }}</strong><span class="text-xs text-slate-500">Views</span></div>
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{{ performance_totals.unique_views }}</strong><span class="text-xs text-slate-500">Unique views</span></div>
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{{ performance_totals.inquiries }}</strong><span class="text-xs text-slate-500">Inquiries</span></div>
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{{ performance_totals.favorites }}</strong><span class="text-xs text-slate-500">Favorites</span></div>
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{{ performance_totals.viewing_requests }}</strong><span class="text-xs text-slate-500">Viewings</span></div>
+    <div class="rounded-lg bg-slate-50 p-3"><strong class="block text-xl text-slate-900">{% if performance_totals.engagement_rate is None %}—{% else %}{{ performance_totals.engagement_rate }}%{% endif %}</strong><span class="text-xs text-slate-500">Engagement</span></div>
+  </div>
+
+  <div class="mt-5">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-semibold text-slate-900">Views + inquiries</h3><span class="text-xs text-slate-400">{{ performance_start|date:"d M Y" }} – {{ performance_end|date:"d M Y" }}</span></div>
+    <div class="overflow-x-auto"><div class="min-w-[36rem]">
+      <div class="flex h-44 items-end gap-1 border-b border-slate-100 px-1" role="img" aria-label="Views and inquiries over time">
+        {% for point in performance_points %}
+        <div class="group flex flex-1 flex-col items-center justify-end" title="{{ point.date|date:'d M Y' }}: {{ point.views }} views, {{ point.inquiries }} inquiries, {{ point.favorites }} favorites, {{ point.viewings }} viewings">
+          <span class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: {% widthratio point.views performance_max 100 %}%; min-height: 2px;"></span>
+        </div>
+        {% empty %}<p class="dashboard-empty">No performance data.</p>{% endfor %}
+      </div>
+      <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>{{ performance_start|date:"d M" }}</span><span>{{ performance_end|date:"d M" }}</span></div>
+    </div></div>
+    {% if performance_totals.views == 0 %}<p class="mt-3 rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500">No matching views were recorded in this period. Empty results are shown honestly.</p>{% endif %}
+  </div>
+</section>
+
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Most viewed listings</h3><ol class="space-y-2 text-sm">{% for listing in most_viewed %}<li class="flex justify-between gap-2"><a class="min-w-0 truncate hover:text-emerald-700" href="{% url 'dashboard:owner_listing_edit' listing.pk %}">{{ listing.title }}</a><strong>{{ listing.views }}</strong></li>{% empty %}<li class="dashboard-empty">No views yet.</li>{% endfor %}</ol></section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Most contacted listings</h3><ol class="space-y-2 text-sm">{% for row in most_contacted %}<li class="flex justify-between gap-2"><span class="min-w-0 truncate">{{ row.listing__title }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="dashboard-empty">No inquiries in this period.</li>{% endfor %}</ol></section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Most favorited listings</h3><ol class="space-y-2 text-sm">{% for row in most_favorited %}<li class="flex justify-between gap-2"><span class="min-w-0 truncate">{{ row.listing__title }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="dashboard-empty">No favorites in this period.</li>{% endfor %}</ol></section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Property distribution by category</h3><ul class="space-y-2 text-sm">{% for row in category_distribution %}<li class="flex justify-between"><span>{{ row.label }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="dashboard-empty">No matching listings.</li>{% endfor %}</ul></section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Property distribution by location</h3><ul class="space-y-2 text-sm">{% for row in location_distribution %}<li class="flex justify-between gap-2"><span class="min-w-0 truncate">{{ row.city }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="dashboard-empty">No matching locations.</li>{% endfor %}</ul></section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"><h3 class="mb-3 font-semibold text-slate-900">Sale + rental</h3><ul class="space-y-2 text-sm">{% for row in sale_rental_distribution %}<li class="flex justify-between"><span>{{ row.listing_type }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="dashboard-empty">No matching listings.</li>{% endfor %}</ul></section>
+</div>
 
 <section class="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6">
   <div class="flex flex-wrap items-start justify-between gap-4">

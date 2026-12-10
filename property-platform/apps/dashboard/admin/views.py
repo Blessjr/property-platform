@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from django.contrib import messages
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.db.models import Count
@@ -15,6 +17,7 @@ from apps.core.mixins import PageTitleMixin
 from apps.finance.models import FinancialRecord
 from apps.inquiries.models import ContactMessage, Inquiry
 from apps.listings.models import Listing
+from apps.listings.services.map import map_properties_for
 
 
 class OperationsOverview(AdminRequiredMixin, PageTitleMixin, TemplateView):
@@ -22,10 +25,57 @@ class OperationsOverview(AdminRequiredMixin, PageTitleMixin, TemplateView):
     page_title = "Operations overview"
 
     def get_context_data(self, **kwargs):
-        from apps.dashboard.admin.services import monitoring_snapshot
+        from apps.dashboard.admin.services import filtered_listing_analytics, monitoring_snapshot
 
         context = super().get_context_data(**kwargs)
-        context["monitoring"] = monitoring_snapshot(self.request.user)
+
+        period = self.request.GET.get("range", "30d")
+        if period not in ("7d", "30d", "90d", "12m", "custom"):
+            period = "30d"
+        today = timezone.localdate()
+        end_date = today
+        start_date = None
+        if period == "7d":
+            start_date = end_date - timedelta(days=6)
+        elif period == "30d":
+            start_date = end_date - timedelta(days=29)
+        elif period == "90d":
+            start_date = end_date - timedelta(days=89)
+        elif period == "12m":
+            start_date = end_date - timedelta(days=365)
+        elif period == "custom":
+            try:
+                start_date = date.fromisoformat(self.request.GET.get("start", ""))
+            except ValueError:
+                start_date = end_date - timedelta(days=29)
+            try:
+                end_date = date.fromisoformat(self.request.GET.get("end", ""))
+            except ValueError:
+                end_date = today
+            if end_date > today:
+                end_date = today
+            if start_date > end_date:
+                start_date = end_date
+        days = max((end_date - start_date).days + 1, 1) if start_date else (365 if period == "12m" else 14)
+        context["monitoring"] = monitoring_snapshot(self.request.user, days=days, start_date=start_date, end_date=end_date if start_date else None)
+        context["admin_period"] = period
+        context["filtered_listing_analytics"] = filtered_listing_analytics(
+            category=self.request.GET.get("property_type") or self.request.GET.get("category") or "",
+            location=self.request.GET.get("location") or "",
+            listing_type=self.request.GET.get("listing_type") or "",
+        )
+        context["category_choices"] = Listing.Category.choices
+
+        map_queryset = Listing.objects.published().exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+        admin_property_type = self.request.GET.get("property_type") or self.request.GET.get("category") or ""
+        if admin_property_type in dict(Listing.Category.choices):
+            map_queryset = map_queryset.filter(category=admin_property_type)
+        if self.request.GET.get("location"):
+            map_queryset = map_queryset.filter(city__icontains=self.request.GET.get("location"))
+        if self.request.GET.get("listing_type") in dict(Listing.Type.choices):
+            map_queryset = map_queryset.filter(listing_type=self.request.GET.get("listing_type"))
+        context["admin_map_properties"] = map_properties_for(map_queryset[:300], self.request.user)
+        context["page_subtitle"] = "Platform-wide listings, accounts, inquiries, viewings, analytics and administration insights."
         context.update(
             {
                 "user_count": User.objects.count(),

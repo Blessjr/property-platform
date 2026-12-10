@@ -1,5 +1,6 @@
 {% extends "layouts/dashboard.html" %}
-{% load formatting i18n %}
+{% load formatting i18n static %}
+{% block head %}<link rel="stylesheet" href="{% static 'leaflet.css' %}">{% endblock %}
 {% block content %}
 {% with m=monitoring %}
 <!-- ============================ System header ============================ -->
@@ -25,17 +26,41 @@
   </div>
 </section>
 
+<!-- ============================ Analytics filters ============================ -->
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="admin-analytics-filters">
+  <h2 id="admin-analytics-filters" class="text-sm font-semibold text-slate-900">Analytics and listing filters</h2>
+  <form method="get" class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <label class="text-xs font-medium text-slate-600">Date range
+      <select name="range" class="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="7d" {% if admin_period == "7d" %}selected{% endif %}>Last 7 days</option><option value="30d" {% if admin_period == "30d" %}selected{% endif %}>Last 30 days</option><option value="90d" {% if admin_period == "90d" %}selected{% endif %}>Last 90 days</option><option value="12m" {% if admin_period == "12m" %}selected{% endif %}>Last 12 months</option><option value="custom" {% if admin_period == "custom" %}selected{% endif %}>Custom</option></select>
+    </label>
+    <label class="text-xs font-medium text-slate-600">Property type<select name="property_type" class="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="">All types</option>{% for value, label in category_choices %}<option value="{{ value }}" {% if request.GET.property_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="text-xs font-medium text-slate-600">Location<input type="search" name="location" value="{{ request.GET.location }}" placeholder="Dubai Marina" class="mt-1 w-full rounded-lg border-slate-300 text-sm"></label>
+    <label class="text-xs font-medium text-slate-600">Listing type<select name="listing_type" class="mt-1 w-full rounded-lg border-slate-300 text-sm"><option value="">Sale + rent</option><option value="SALE" {% if request.GET.listing_type == "SALE" %}selected{% endif %}>For sale</option><option value="RENT" {% if request.GET.listing_type == "RENT" %}selected{% endif %}>For rent</option></select></label>
+    <div class="flex items-end gap-2"><button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Apply</button><a href="{% url 'dashboard:admin_home' %}" class="rounded-lg border border-slate-300 px-3 py-2 text-xs">Reset</a></div>
+    <label class="text-xs font-medium text-slate-600">Start<input type="date" name="start" value="{{ request.GET.start }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm"></label>
+    <label class="text-xs font-medium text-slate-600">End<input type="date" name="end" value="{{ request.GET.end }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm"></label>
+  </form>
+</section>
+
+{% with filtered=filtered_listing_analytics %}
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="Filtered listing analytics">
+  <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-semibold text-slate-900">Filtered listings</h2><span class="text-xs text-slate-500">{{ filtered.total }} matching</span></div>
+  <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5 text-sm"><div><strong class="block text-xl">{{ filtered.total }}</strong><span class="text-xs text-slate-500">Total</span></div><div><strong class="block text-xl">{{ filtered.published }}</strong><span class="text-xs text-slate-500">Published</span></div><div><strong class="block text-xl">{{ filtered.sold }}</strong><span class="text-xs text-slate-500">Sold</span></div><div><strong class="block text-xl">{{ filtered.rented }}</strong><span class="text-xs text-slate-500">Rented</span></div><div><strong class="block text-xl">{{ filtered.views }}</strong><span class="text-xs text-slate-500">Views</span></div></div>
+  {% if filtered.total == 0 %}<p class="dashboard-empty mt-3">No listings match these filters.</p>{% endif %}
+</section>
+{% endwith %}
+
 <!-- ============================ KPI grid ============================ -->
 <section aria-label="Platform statistics" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
   {% for kpi in m.kpis %}
   {% if kpi.href %}<a href="{% url kpi.href %}" class="group block">{% else %}<div>{% endif %}
-    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+    <div class="dashboard-kpi h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
       <div class="flex items-start justify-between gap-2">
         <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{{ kpi.label }}</p>
         <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full {% if kpi.tone == 'amber' %}bg-amber-500{% elif kpi.tone == 'green' %}bg-emerald-500{% else %}bg-brand-500{% endif %}" aria-hidden="true"></span>
       </div>
       <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ kpi.value }}</p>
-      {% if kpi.trend %}<p class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">+{{ kpi.trend }} {{ kpi.trend_label }}</p>{% endif %}
+      {% if kpi.trend_pct is not None %}<p class="mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if kpi.trend_pct > 0 %}bg-emerald-50 text-emerald-700{% elif kpi.trend_pct < 0 %}bg-red-50 text-red-700{% else %}bg-slate-100 text-slate-600{% endif %}">{% if kpi.trend_pct > 0 %}+{% endif %}{{ kpi.trend_pct }}% vs previous 7d</p>{% elif kpi.trend %}<p class="mt-1 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">No prior-period baseline</p>{% endif %}
     </div>
   {% if kpi.href %}</a>{% else %}</div>{% endif %}
   {% endfor %}
@@ -55,7 +80,7 @@
 <section class="mb-6 grid gap-4 lg:grid-cols-3">
   {% for chart in m.charts %}
   <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-    <h2 class="text-sm font-semibold text-slate-900">{{ chart.title }} <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <h2 class="text-sm font-semibold text-slate-900">{{ chart.title }} <span class="text-xs font-normal text-slate-400">{{ m.chart_start|date:"d M" }} – {{ m.chart_end|date:"d M" }}</span></h2>
     <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="{{ chart.title }} bar chart">
       {% for point in chart.series %}
       <div class="group flex flex-1 flex-col items-center justify-end" title="{{ point.date|date:'d M' }}: {{ point.n }}">
@@ -63,7 +88,8 @@
       </div>
       {% endfor %}
     </div>
-    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>{{ chart.series.0.date|date:"d M" }}</span><span>{{ chart.series.13.date|date:"d M" }}</span></div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>{{ chart.series.0.date|date:"d M" }}</span><span>{{ m.chart_end|date:"d M" }}</span></div>
+    {% if chart.total == 0 %}<p class="mt-3 rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500">No activity recorded in this period.</p>{% endif %}
   </article>
   {% endfor %}
 </section>
@@ -78,7 +104,9 @@
       <div class="flex justify-between"><dt class="text-slate-500">Awaiting review</dt><dd class="font-semibold text-amber-600">{{ m.listing_status.PENDING_REVIEW|default:0 }}</dd></div>
       <div class="flex justify-between"><dt class="text-slate-500">Draft</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.DRAFT|default:0 }}</dd></div>
       <div class="flex justify-between"><dt class="text-slate-500">Rejected</dt><dd class="font-semibold text-red-600">{{ m.listing_status.REJECTED|default:0 }}</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-500">Sold / rented</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.CLOSED|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Sold</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.SOLD|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Rented</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.RENTED|default:0 }}</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Sold / rented (closed)</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.CLOSED|default:0 }}</dd></div>
       <div class="flex justify-between"><dt class="text-slate-500">Archived</dt><dd class="font-semibold text-slate-700">{{ m.listing_status.ARCHIVED|default:0 }}</dd></div>
     </dl>
   </article>
@@ -88,8 +116,19 @@
     <h2 class="text-sm font-semibold text-slate-900">{% trans "Listings by type" %}</h2>
     <ul class="mt-3 space-y-2 text-sm">
       {% for row in m.category_breakdown %}
-      <li class="flex justify-between"><span class="text-slate-600">{{ row.category }}</span><span class="font-semibold text-slate-900">{{ row.n }}</span></li>
+      <li class="flex justify-between"><span class="text-slate-600">{{ row.label }}</span><span class="font-semibold text-slate-900">{{ row.n }}</span></li>
       {% empty %}<li class="text-slate-500">No listings.</li>{% endfor %}
+    </ul>
+  </article>
+
+  <!-- Geographic breakdown -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{% trans "Property distribution by location" %}</h2>
+    <div data-property-map data-map-data-id="admin-map-data" role="application" aria-label="Administrative property map" class="property-map mt-3 min-h-[18rem] w-full"></div>
+    {{ admin_map_properties|json_script:"admin-map-data" }}
+    {% if admin_map_properties|length == 0 %}<p class="dashboard-empty mt-3">No matching listings have map pins. No coordinates are fabricated.</p>{% endif %}
+    <ul class="mt-3 space-y-2 text-sm">
+      {% for row in m.location_breakdown %}<li class="flex justify-between gap-2"><span class="min-w-0 truncate">{{ row.location }}</span><strong>{{ row.n }}</strong></li>{% empty %}<li class="text-slate-500">No matching locations.</li>{% endfor %}
     </ul>
   </article>
 
@@ -196,4 +235,9 @@
 </section>
 {% endif %}
 {% endwith %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+<script src="{% static 'leaflet.js' %}" defer></script>
+<script src="{% static 'js/modules/property-map.js' %}" defer></script>
 {% endblock %}
