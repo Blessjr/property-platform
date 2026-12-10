@@ -139,3 +139,29 @@ def inventory_movements(request):
     if not request.user.is_platform_admin:
         movements = movements.filter(listing__owner=request.user)
     return render(request, "orders/inventory_movements.html", {"movements": movements, "page_title": "Stock movements"})
+
+
+@login_required
+def inventory_export_csv(request):
+    from django.http import HttpResponse
+
+    if not request.user.can_publish:
+        raise PermissionDenied
+    csv_text = services.inventory_csv(request.user)
+    response = HttpResponse(csv_text, content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="inventory.csv"'
+    return response
+
+
+@login_required
+@require_POST
+def inventory_import_csv(request):
+    if not request.user.can_publish:
+        raise PermissionDenied
+    upload = request.FILES.get("file") or request.FILES.get("csv")
+    if upload:
+        result = services.import_inventory_csv(request.user, upload)
+        messages.success(request, f"Inventory import: {result}")
+    else:
+        messages.error(request, "Choose a CSV file.")
+    return redirect("orders:inventory")

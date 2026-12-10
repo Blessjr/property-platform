@@ -1,11 +1,11 @@
 from datetime import datetime, timedelta
 
 import pytest
-from django.utils import timezone
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.calendar import services
-from apps.calendar.models import CalendarEvent, Staff, Service
+from apps.calendar.models import CalendarEvent, Service, Staff
 
 
 def _event(**kw):

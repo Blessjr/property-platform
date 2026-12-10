@@ -1,0 +1,17 @@
+{% extends "layouts/public.html" %}
+{% load i18n %}
+{% block title %}{% trans "Sell or advertise" %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft md:grid md:grid-cols-2">
+  <section class="bg-gradient-to-br from-brand-950 to-brand-700 p-8 text-white sm:p-10">
+    <p class="text-sm font-semibold uppercase tracking-[0.18em] text-gold-200">{{ SITE_NAME }}</p>
+    <h1 class="mt-4 text-3xl font-bold">Sell or advertise.</h1>
+    <p class="mt-3 text-sm leading-6 text-emerald-100">Create a seller / agent account. Publish land, houses, vehicles, car spare parts and commercial listings. Verification + trust checks are supported.</p>
+    <ul class="mt-6 space-y-2 text-xs text-emerald-100"><li>Own listings + inventory</li><li>Customer inquiries + appointments</li><li>Reviews + verification</li></ul>
+  </section>
+  <form method="post" class="p-6 sm:p-10">{% csrf_token %}
+    {% include "components/form.html" %}
+    <button class="w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Create seller account</button>
+  </form>
+</div>
+{% endblock %}

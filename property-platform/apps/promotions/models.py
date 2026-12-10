@@ -1,4 +1,5 @@
 """Promotions, advertising, campaigns, featured/sponsored + commission tracking."""
+
 from __future__ import annotations
 
 from decimal import Decimal

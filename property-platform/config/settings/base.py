@@ -1,4 +1,5 @@
 """Settings shared by every environment. Environment-specific files import from here."""
+
 import os
 from pathlib import Path
 
@@ -41,8 +42,14 @@ INSTALLED_APPS = [
     "apps.applications",
     "apps.finance",
     "apps.orders",
+    "apps.payments",
     "apps.promotions",
     "apps.calendar",
+    "apps.content",
+    "apps.monitoring",
+    "apps.fraud",
+    "apps.recommendations",
+    "apps.currency",
     "apps.disputes",
     "apps.team",
 ]
@@ -142,6 +149,14 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "PropertyHub <no-reply
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
+# ---------------------------------------------------------------------------
+# Operating mode
+# ---------------------------------------------------------------------------
+# `SINGLE_OWNER_MODE` (default on): one platform operator; public sign-ups are clients only.
+# Set `SINGLE_OWNER_MODE=0` for `MULTI_SELLER_MODE`: public seller registration + per-seller listings.
+SINGLE_OWNER_MODE = env_bool("SINGLE_OWNER_MODE", True)
+MULTI_SELLER_MODE = not SINGLE_OWNER_MODE
+
 SITE_NAME = os.environ.get("SITE_NAME", "PropertyHub")
 
 # ---------------------------------------------------------------------------
@@ -172,8 +187,7 @@ RERA_DISCLAIMER = (
 )
 # Standard agency fee note for Dubai (transparent, RERA-compliant).
 DLD_FEE_NOTE = (
-    "Buyers in Dubai pay a 4% DLD registration fee; rentals are subject to a 5% annual "
-    "land rent and 2% administration fee where applicable."
+    "Buyers in Dubai pay a 4% DLD registration fee; rentals are subject to a 5% annual land rent and 2% administration fee where applicable."
 )
 
 # Privacy / legal pages (UAE PDPL No. 45 of 2021; Federal Law No. 29 of 2006 on disability rights; WCAG 2.1 AA).

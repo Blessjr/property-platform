@@ -20,14 +20,35 @@ from .services.search import search
 from .services.suggestions import recently_searched, recently_viewed, record_recently_searched, record_recently_viewed, search_suggestions
 
 
-
-
 def _active_banners():
+    results = []
+    try:
+        from apps.content.models import Banner
+
+        for b in Banner.objects.filter(active=True, position__in=(Banner.Position.HOME_TOP, Banner.Position.HOME)).order_by("order"):
+            if b.is_active:
+                results.append(b)
+    except Exception:
+        pass
     try:
         from apps.promotions.models import Promotion
-        return [p for p in Promotion.objects.filter(type=Promotion.Type.BANNER, status=Promotion.Status.ACTIVE) if p.is_active][:3]
+
+        for p in Promotion.objects.filter(type=Promotion.Type.BANNER, status=Promotion.Status.ACTIVE):
+            if p.is_active:
+                results.append(p)
+    except Exception:
+        pass
+    return results[:3]
+
+
+def _recommendations(request):
+    try:
+        from apps.recommendations.services import recommend
+
+        return recommend(user=request.user if request.user.is_authenticated else None, request=request, limit=6)
     except Exception:  # noqa: BLE001
         return []
+
 
 def listing_list(request):
     """Public homepage and searchable property listing."""
@@ -50,6 +71,7 @@ def listing_list(request):
             "recently_viewed": recently_viewed(request, limit=4),
             "recently_searched": recently_searched(request, limit=6),
             "promotional_banners": _active_banners(),
+            "recommendations": _recommendations(request),
         },
     )
 

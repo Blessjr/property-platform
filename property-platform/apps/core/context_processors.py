@@ -3,6 +3,24 @@ from django.conf import settings
 from apps.core.models import SiteSettings
 
 
+def _active_announcements():
+    try:
+        from apps.content.models import Announcement
+
+        return [a for a in Announcement.objects.filter(active=True) if a.is_active][:5]
+    except Exception:
+        return []
+
+
+def _active_banners():
+    try:
+        from apps.content.models import Banner
+
+        return [b for b in Banner.objects.filter(active=True).order_by("order") if b.is_active][:5]
+    except Exception:
+        return []
+
+
 def site_config(request):
     site = SiteSettings.objects.filter(pk=1).first()
     return {
@@ -20,7 +38,11 @@ def site_config(request):
         "PRIVACY_LAW_NAME": settings.PRIVACY_LAW_NAME,
         "ACCESSIBILITY_STANDARD": settings.ACCESSIBILITY_STANDARD,
         "SITE_NAME": site.site_name if site else settings.SITE_NAME,
+        "SINGLE_OWNER_MODE": getattr(settings, "SINGLE_OWNER_MODE", True),
+        "MULTI_SELLER_MODE": not getattr(settings, "SINGLE_OWNER_MODE", True),
         "SITE_LOGO_URL": site.logo.url if site and site.logo else "",
+        "ACTIVE_ANNOUNCEMENTS": _active_announcements(),
+        "ACTIVE_BANNERS": _active_banners(),
         "SITE_CONTACT_EMAIL": site.contact_email if site else "",
         "SITE_CONTACT_PHONE": site.contact_phone if site else "",
         "SITE_CONTACT_ADDRESS": site.contact_address if site else "",

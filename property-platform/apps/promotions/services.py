@@ -1,4 +1,5 @@
 """Promotion + commission services."""
+
 from __future__ import annotations
 
 from decimal import Decimal
@@ -52,7 +53,13 @@ def commission_for(order, rate=Decimal("2.00")):
     listing = order.items.first().listing if order.items.count() else None
     currency = getattr(order, "currency", "AED")
     comm = Commission.objects.create(
-        order=order, listing=listing, owner=owner, amount=amount, rate=rate, currency=currency, status=Commission.Status.EARNED,
+        order=order,
+        listing=listing,
+        owner=owner,
+        amount=amount,
+        rate=rate,
+        currency=currency,
+        status=Commission.Status.EARNED,
     )
     return comm
 

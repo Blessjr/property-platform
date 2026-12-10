@@ -1,4 +1,5 @@
 """Calendar query + recurring expansion + month/week grids."""
+
 from __future__ import annotations
 
 import calendar as _calendar

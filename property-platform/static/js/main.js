@@ -1,13 +1,68 @@
-// Global behaviour: mobile navigation toggle.
 document.addEventListener("DOMContentLoaded", () => {
   const toggle = document.getElementById("nav-toggle");
   const menu = document.getElementById("nav-menu");
   if (toggle && menu) {
+    const iconOpen = toggle.querySelector(".nav-toggle-icon-open");
+    const iconClose = toggle.querySelector(".nav-toggle-icon-close");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motionDuration = reduceMotion ? 0 : 180;
+    let menuAnimation;
+
+    const setExpanded = (expanded) => {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
+      if (iconOpen) iconOpen.classList.toggle("hidden", expanded);
+      if (iconClose) iconClose.classList.toggle("hidden", !expanded);
+    };
+
+    const openMenu = () => {
+      if (menuAnimation) menuAnimation.cancel();
+      menu.classList.remove("hidden");
+      menu.classList.add("flex");
+      setExpanded(true);
+      if (menu.animate) {
+        menuAnimation = menu.animate(
+          [
+            { opacity: 0, transform: "translateY(-6px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: motionDuration, easing: "ease-out" },
+        );
+      }
+    };
+
+    const closeMenu = () => {
+      if (toggle.getAttribute("aria-expanded") !== "true") return;
+      setExpanded(false);
+      const finishClose = () => {
+        if (toggle.getAttribute("aria-expanded") === "true") return;
+        menu.classList.add("hidden");
+        menu.classList.remove("flex");
+      };
+      if (menuAnimation) menuAnimation.cancel();
+      if (menu.animate && motionDuration > 0) {
+        menuAnimation = menu.animate(
+          [
+            { opacity: 1, transform: "translateY(0)" },
+            { opacity: 0, transform: "translateY(-6px)" },
+          ],
+          { duration: motionDuration, easing: "ease-in" },
+        );
+        menuAnimation.finished.then(finishClose).catch(() => {});
+      } else {
+        finishClose();
+      }
+    };
+
     toggle.addEventListener("click", () => {
       const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      menu.classList.toggle("hidden", expanded);
-      menu.classList.toggle("flex", !expanded);
+      if (expanded) closeMenu();
+      else openMenu();
+    });
+
+    menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
     });
   }
 

@@ -373,3 +373,94 @@ def inventory_report(user=None):
             }
         )
     return rows
+
+
+# ------------------------------- CSV inventory import/export -------------------------------
+INVENTORY_CSV_FIELDS = [
+    "title",
+    "category",
+    "part_number",
+    "brand",
+    "stock",
+    "min_stock",
+    "price",
+    "currency",
+    "condition",
+    "compatible_with",
+    "listing_id",
+]
+
+
+def inventory_csv(user=None, queryset=None):
+    """Render inventory rows to CSV string."""
+    import csv
+    import io
+
+    qs = queryset if queryset is not None else Listing.objects.filter(category=Listing.Category.CAR_SPARE_PARTS)
+    if user is not None and not user.is_platform_admin and user.is_authenticated:
+        qs = qs.filter(owner=user)
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=INVENTORY_CSV_FIELDS)
+    writer.writeheader()
+    for listing in qs.iterator():
+        attrs = listing.attributes or {}
+        writer.writerow(
+            {
+                "title": listing.title,
+                "category": listing.category,
+                "part_number": attrs.get("part_number", ""),
+                "brand": attrs.get("brand", ""),
+                "stock": attrs.get("stock", ""),
+                "min_stock": attrs.get("min_stock", ""),
+                "price": listing.price,
+                "currency": listing.currency,
+                "condition": attrs.get("condition", ""),
+                "compatible_with": attrs.get("compatible_with", ""),
+                "listing_id": listing.pk,
+            }
+        )
+    return buf.getvalue()
+
+
+def import_inventory_csv(user, file_obj, *, create=False):
+    """Import `stock`, `min_stock`, `price`, `part_number`, `brand`, `condition`, `compatible_with` by `listing_id` or `title`. Returns counts."""
+    import csv
+    import io
+
+    if hasattr(file_obj, "read"):
+        content = file_obj.read()
+        if isinstance(content, bytes):
+            content = content.decode("utf-8-sig")
+    else:
+        content = str(file_obj)
+    reader = csv.DictReader(io.StringIO(content))
+    updated = created = skipped = 0
+    for row in reader:
+        listing = None
+        if (row.get("listing_id") or "").strip().isdigit():
+            listing = Listing.objects.filter(pk=int(row["listing_id"].strip())).first()
+        if listing is None and (row.get("title") or "").strip():
+            listing = Listing.objects.filter(title__iexact=row["title"].strip()).first()
+        if listing is None:
+            skipped += 1
+            continue
+        if listing.owner_id != user.pk and not user.is_platform_admin:
+            skipped += 1
+            continue
+        attrs = dict(listing.attributes or {})
+        for key in ("part_number", "brand", "condition", "compatible_with"):
+            if (row.get(key) or "").strip():
+                attrs[key] = row[key].strip()
+        if (row.get("stock") or "").strip().isdigit():
+            attrs["stock"] = int(row["stock"].strip())
+        if (row.get("min_stock") or "").strip().isdigit():
+            attrs["min_stock"] = int(row["min_stock"].strip())
+        listing.attributes = attrs
+        if (row.get("price") or "").strip():
+            try:
+                listing.price = Decimal(row["price"].strip())
+            except Exception:  # noqa: BLE001
+                pass
+        listing.save(update_fields=["attributes", "price", "updated_at"])
+        updated += 1
+    return {"updated": updated, "created": created, "skipped": skipped}

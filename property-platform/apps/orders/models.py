@@ -186,3 +186,36 @@ class StockReservation(TimeStampedModel):
 
     def __str__(self):
         return f"{self.listing_id} reserved x{self.quantity}"
+
+
+class Warehouse(TimeStampedModel):
+    name = models.CharField(max_length=120)
+    location = models.CharField(max_length=255, blank=True)
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
+
+
+class StockVariation(models.Model):
+    listing = models.ForeignKey("listings.Listing", on_delete=models.CASCADE, related_name="variations")
+    name = models.CharField(max_length=120)
+    sku = models.CharField(max_length=120, blank=True)
+    attributes = models.JSONField(default=dict, blank=True)
+    stock = models.PositiveIntegerField(default=0)
+    reserved = models.PositiveIntegerField(default=0)
+    sold = models.PositiveIntegerField(default=0)
+    price_delta = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0"))
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.SET_NULL, null=True, blank=True, related_name="stock")
+    min_stock = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["name"]
+        unique_together = ("listing", "name")
+
+    def __str__(self):
+        return f"{self.listing} - {self.name}"
+
+    @property
+    def available(self):
+        return max(0, self.stock - self.reserved)

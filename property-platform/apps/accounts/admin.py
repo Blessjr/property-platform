@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import OwnerProfile, User, VerificationRequest
+from .models import OwnerProfile, SavedAddress, User, VerificationRequest
 
 
 @admin.register(User)
@@ -52,3 +52,8 @@ class VerificationRequestAdmin(admin.ModelAdmin):
             req.reviewed_by = request.user
             req.rejection_reason = req.rejection_reason or "Rejected by administrator."
             req.save(update_fields=["status", "reviewed_at", "reviewed_by", "rejection_reason"])
+
+
+@admin.register(SavedAddress)
+class SavedAddressAdmin(admin.ModelAdmin):
+    list_display = ("user", "label", "address", "city", "country", "is_default")
