@@ -1,45 +1,142 @@
 {% extends "layouts/dashboard.html" %}
 {% load i18n %}
 {% block content %}
-<!-- Hero -->
-<section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-6 text-white shadow-lift sm:p-7">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section class="dashboard-welcome mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
     <div class="min-w-0">
-      <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200"><span aria-hidden="true">🇦🇪</span> {% trans "Your property journey" %} · {% trans "Dubai · UAE" %}</p>
-      <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Find your next home" %}</h2>
-      <p class="mt-1 max-w-xl text-sm leading-6 text-emerald-100">{% trans "Keep track of saved homes, conversations, viewings and applications. Prices in AED." %}</p>
+      <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700"><span aria-hidden="true">🇦🇪</span> {% trans "Your property journey" %} · {% trans "Dubai · UAE" %}</p>
+      <h2 class="mt-2 text-xl font-bold tracking-tight sm:text-2xl">{% blocktrans with name=user.get_short_name|default:user.get_username %}Welcome back, {{ name }}.{% endblocktrans %}</h2>
+      <p class="mt-1 max-w-xl text-sm leading-6 text-slate-500">{% trans "Discover relevant homes, review your conversations, prepare viewings and track applications. Prices in AED." %}</p>
     </div>
-    <a href="{% url 'listings:list' %}" class="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition hover:bg-gold-50">{% trans "Browse properties" %}</a>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <a href="{% url 'listings:list' %}" class="dashboard-quick-action">{% trans "Browse properties" %}</a>
+      <a href="{% url 'listings:list' %}#explore" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{% trans "Map search" %}</a>
+    </div>
+  </div>
+  <form method="get" action="{% url 'listings:list' %}" class="mt-5 flex flex-col gap-2 sm:flex-row" role="search">
+    <label class="sr-only" for="client-property-search">Search properties</label>
+    <input id="client-property-search" type="search" name="q" placeholder="{% trans 'Search homes, locations, areas or agents' %}" class="min-w-0 flex-1 rounded-xl border-slate-300 text-sm focus:border-emerald-500 focus:ring-emerald-500">
+    <button type="submit" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{% trans "Search" %}</button>
+  </form>
+</section>
+
+<section aria-label="Personal dashboard statistics" class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+  <a href="{% url 'listings:favorites' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="saved" %}</span><span><strong>{{ saved_count }}</strong><small>{% trans "Saved properties" %}</small></span></a>
+  <a href="{% url 'inquiries:mine' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="inquiries" %}</span><span><strong>{{ active_inquiries }}</strong><small>{% trans "Active inquiries" %}</small></span></a>
+  <a href="{% url 'appointments:mine' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="calendar" %}</span><span><strong>{{ open_visits }}</strong><small>{% trans "Upcoming viewings" %}</small></span></a>
+  <a href="{% url 'applications:mine' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="applications" %}</span><span><strong>{{ submitted_applications }}</strong><small>{% trans "Submitted applications" %}</small></span></a>
+  <a href="{% url 'listings:list' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="recently" %}</span><span><strong>{{ recently_viewed_count }}</strong><small>{% trans "Recently viewed" %}</small></span></a>
+  <a href="{% url 'messaging:inbox' %}" class="dashboard-kpi"><span class="dashboard-kpi-icon">{% include "components/dashboard_icon.html" with name="messages" %}</span><span><strong>{{ unread_messages }}</strong><small>{% trans "Unread messages" %}</small></span></a>
+</section>
+
+{% if next_visit %}
+<section class="dashboard-next-visit mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800">{% trans "Next visit" %}</p>
+      <p class="mt-1 font-semibold text-slate-900"><a class="hover:underline" href="{{ next_visit.listing.get_absolute_url }}">{{ next_visit.listing.title }}</a></p>
+      <p class="mt-1 text-sm text-slate-700">{{ next_visit.scheduled_for|date:"l d F Y, H:i" }}</p>
+      <p class="text-xs text-slate-600">{{ next_visit.listing.address }} {{ next_visit.listing.city }}</p>
+    </div>
+    <a href="{% url 'appointments:mine' %}" class="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">Manage viewing</a>
+  </div>
+</section>
+{% endif %}
+
+<div class="mb-6 grid gap-4 xl:grid-cols-3">
+  {% for chart in client_charts %}
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">{{ chart.title }} <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="{{ chart.title }} bar chart">
+      {% for point in chart.series %}
+      <div class="group flex flex-1 flex-col items-center justify-end" title="{{ point.date|date:'d M' }}: {{ point.n }}">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: {% widthratio point.n chart.max 100 %}%; min-height: 2px;"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>{{ chart.series.0.date|date:"d M" }}</span><span>{{ chart.series.13.date|date:"d M" }}</span></div>
+    {% if chart.total == 0 %}<p class="mt-3 rounded-lg border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500">No activity recorded in this period.</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+<section class="mb-6" aria-labelledby="recommendations-heading">
+  <div class="mb-3 flex items-center justify-between gap-3"><h2 id="recommendations-heading" class="text-base font-semibold text-slate-900">{% trans "Recommended for you" %}</h2><a href="{% url 'listings:list' %}#recommended" class="text-sm font-semibold text-emerald-700 hover:underline">{% trans "View recommendations" %}</a></div>
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% for listing in recommendations %}{% include "components/dashboard_property_card.html" with listing=listing %}{% empty %}<p class="dashboard-empty">No recommendations yet. Browse listings, save favorites or contact sellers to personalize your suggestions.</p>{% endfor %}
   </div>
 </section>
 
-<!-- KPIs -->
-<div class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-  <a href="{% url 'listings:favorites' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ saved_count }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Saved properties" %}</p></a>
-  <a href="{% url 'messaging:inbox' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ conversation_count }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Conversations" %} {% include "components/badge.html" with count=unread_messages %}</p></a>
-  <a href="{% url 'appointments:mine' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ open_visits }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Open visit requests" %}</p></a>
-  <a href="{% url 'applications:mine' %}" class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"><p class="text-3xl font-bold tracking-tight text-slate-900">{{ open_applications }}</p><p class="mt-1 text-sm text-slate-500">{% trans "Active applications" %}</p></a>
+<div class="mb-6 grid gap-6 lg:grid-cols-2">
+  <section aria-labelledby="recently-added-heading">
+    <div class="mb-3 flex items-center justify-between"><h2 id="recently-added-heading" class="text-base font-semibold text-slate-900">{% trans "Recently added" %}</h2><a href="{% url 'listings:list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">{% trans "Explore" %}</a></div>
+    <div class="space-y-2">
+      {% for listing in recently_added %}
+        {% include "components/dashboard_property_card.html" with listing=listing %}
+      {% empty %}<p class="dashboard-empty">No recently added properties.</p>{% endfor %}
+    </div>
+  </section>
+  <section aria-labelledby="featured-heading">
+    <div class="mb-3 flex items-center justify-between"><h2 id="featured-heading" class="text-base font-semibold text-slate-900">{% trans "Featured properties" %}</h2></div>
+    <div class="space-y-2">
+      {% for listing in featured_listings %}
+        {% include "components/dashboard_property_card.html" with listing=listing %}
+      {% empty %}<p class="dashboard-empty">No featured properties are currently available.</p>{% endfor %}
+    </div>
+  </section>
 </div>
 
-{% if next_visit %}
-<div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-  <p class="text-xs font-semibold uppercase tracking-wide text-emerald-800">{% trans "Next visit" %}</p>
-  <p class="mt-1 font-semibold text-slate-900"><a class="underline" href="{{ next_visit.listing.get_absolute_url }}">{{ next_visit.listing.title }}</a></p>
-  <p class="mt-1 text-sm text-slate-700">{{ next_visit.scheduled_for|date:"l d F Y, H:i" }}</p>
-  <p class="text-xs text-slate-600">{{ next_visit.listing.address }} {{ next_visit.listing.city }}</p>
-</div>
-{% endif %}
+<section class="mb-6" aria-labelledby="recently-viewed-heading">
+  <div class="mb-3 flex items-center justify-between"><h2 id="recently-viewed-heading" class="text-base font-semibold text-slate-900">{% trans "Recently viewed" %}</h2></div>
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% for listing in recently_viewed %}{% include "components/dashboard_property_card.html" with listing=listing %}{% empty %}<p class="dashboard-empty">Properties you view will appear here.</p>{% endfor %}
+  </div>
+</section>
 
-<!-- Recent activity -->
-<div class="mb-3 flex items-center justify-between">
-  <h2 class="text-base font-semibold text-slate-900">{% trans "Recent activity" %}</h2>
-  <a href="{% url 'notifications:list' %}" class="text-sm font-semibold text-emerald-700 hover:underline">{% trans "All notifications" %}</a>
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-semibold text-slate-900">{% trans "Recent inquiries" %}</h2>
+    <div class="space-y-3">
+      {% for inquiry in recent_inquiries %}
+        <a href="{% url 'inquiries:mine' %}" class="block rounded-lg bg-slate-50 p-3 hover:bg-brand-50"><p class="truncate text-sm font-medium text-slate-900">{{ inquiry.listing.title }}</p><p class="mt-1 truncate text-xs text-slate-500">{{ inquiry.message }}</p><time class="mt-1 block text-[11px] text-slate-400">{{ inquiry.created_at|date:"d M, H:i" }}</time></a>
+      {% empty %}<p class="dashboard-empty">No inquiries sent yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-semibold text-slate-900">{% trans "Recently contacted agents" %}</h2>
+    <div class="space-y-3">
+      {% for conversation in recent_conversations %}
+        <a href="{% url 'messaging:thread' conversation.pk %}" class="block rounded-lg bg-slate-50 p-3 hover:bg-brand-50"><p class="truncate text-sm font-medium text-slate-900">{{ conversation.listing.owner.owner_profile.display_name|default:conversation.listing.owner.get_username }}</p><p class="mt-1 truncate text-xs text-slate-500">{{ conversation.listing.title }}</p></a>
+      {% empty %}<p class="dashboard-empty">Conversations with owners and agents will appear here.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-semibold text-slate-900">{% trans "Recently searched" %}</h2>
+    <div class="flex flex-wrap gap-2">
+      {% for query in recently_searched %}<a href="{% url 'listings:list' %}?q={{ query|urlencode }}" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-600 hover:bg-brand-50 hover:text-brand-700">{{ query }}</a>{% empty %}<p class="dashboard-empty">No recent searches.</p>{% endfor %}
+    </div>
+  </section>
 </div>
-<div class="space-y-2">
-  {% for n in recent_notifications %}
-    <a href="{% url 'notifications:open' n.pk %}" class="block rounded-2xl border border-slate-200 bg-white p-4 text-sm shadow-sm transition hover:border-emerald-300 hover:shadow-md {% if not n.is_read %}border-l-4 border-l-emerald-500{% endif %}">
-      <div class="flex items-start justify-between gap-3"><p class="font-medium text-slate-900">{{ n.title }}</p><time class="shrink-0 text-xs text-slate-400">{{ n.created_at|date:"d M, H:i" }}</time></div>
-      <p class="mt-1 text-slate-500">{{ n.body|truncatechars:120 }}</p></a>
-  {% empty %}<p class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{% trans "Your latest updates will appear here." %}</p>{% endfor %}
+
+<div class="mb-6 grid gap-4 lg:grid-cols-2">
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-semibold text-slate-900">{% trans "Recent activity" %}</h2>
+    <div class="space-y-2">
+      {% for n in recent_notifications %}
+        <a href="{% url 'notifications:open' n.pk %}" class="block rounded-xl border border-slate-200 p-3 text-sm hover:border-emerald-300 {% if not n.is_read %}border-l-4 border-l-emerald-500{% endif %}">
+          <div class="flex items-start justify-between gap-3"><p class="font-medium text-slate-900">{{ n.title }}</p><time class="shrink-0 text-xs text-slate-400">{{ n.created_at|date:"d M, H:i" }}</time></div>
+          <p class="mt-1 text-slate-500">{{ n.body|truncatechars:120 }}</p></a>
+      {% empty %}<p class="dashboard-empty">{% trans "Your latest updates will appear here." %}</p>{% endfor %}
+    </div>
+    <a href="{% url 'notifications:list' %}" class="mt-3 inline-block text-sm font-semibold text-emerald-700 hover:underline">{% trans "All notifications" %}</a>
+  </section>
+  <section class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <h2 class="mb-3 font-semibold text-slate-900">{% trans "Viewing history" %}</h2>
+    <div class="space-y-3">
+      {% for visit in viewing_history %}
+        <a href="{{ visit.listing.get_absolute_url }}" class="block rounded-lg bg-slate-50 p-3 hover:bg-brand-50"><p class="truncate text-sm font-medium text-slate-900">{{ visit.listing.title }}</p><p class="mt-1 text-xs text-slate-500">{{ visit.scheduled_for|date:"d M Y, H:i" }}</p></a>
+      {% empty %}<p class="dashboard-empty">Completed viewings will appear here.</p>{% endfor %}
+    </div>
+  </section>
 </div>
 {% endblock %}

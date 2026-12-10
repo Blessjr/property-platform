@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.admin.models import ADDITION, CHANGE, LogEntry
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Sum
-from django.db.models.functions import TruncMonth, TruncWeek, TruncYear
+from django.db.models.functions import TruncDate, TruncMonth, TruncWeek, TruncYear
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -23,7 +23,7 @@ from apps.core.models import SiteSettings
 from apps.finance.models import FinancialRecord
 from apps.inquiries.models import Inquiry
 from apps.listings.forms import ListingForm
-from apps.listings.models import Listing
+from apps.listings.models import Favorite, Listing, ListingView
 from apps.listings.services import publishing
 from apps.notifications.models import Notification
 from apps.notifications.services import notify, notify_price_change
@@ -54,6 +54,11 @@ class OwnerOverview(OwnerRequiredMixin, PageTitleMixin, TemplateView):
         ctx["pending_count"] = listings.filter(status=Listing.Status.PENDING).count()
         ctx["draft_count"] = listings.filter(status=Listing.Status.DRAFT).count()
         ctx["inquiry_count"] = Inquiry.objects.filter(listing__in=listings).count()
+        ctx["views_total"] = listings.aggregate(views_total=Sum("views"))["views_total"] or 0
+        ctx["active_count"] = listings.filter(status=Listing.Status.PUBLISHED).count()
+        ctx["sold_count"] = listings.filter(status=Listing.Status.SOLD).count()
+        ctx["rented_count"] = listings.filter(status=Listing.Status.RENTED).count()
+        ctx["engagement_rate"] = round(ctx["inquiry_count"] / ctx["views_total"] * 100, 1) if ctx["views_total"] else None
         ctx["requested_visits"] = Appointment.objects.filter(listing__in=listings, status=Appointment.Status.REQUESTED).count()
         ctx["active_applications"] = Application.objects.filter(
             listing__in=listings, status__in=(Application.Status.SUBMITTED, Application.Status.REVIEW)
@@ -81,7 +86,139 @@ class OwnerOverview(OwnerRequiredMixin, PageTitleMixin, TemplateView):
             .order_by("scheduled_for")[:5]
         )
         ctx.update(self._listing_activity())
+        ctx.update(self._performance_activity(listings))
+
+        ctx["category_choices"] = Listing.Category.choices
+        category_labels = dict(Listing.Category.choices)
+        for row in ctx["category_distribution"]:
+            row["label"] = category_labels.get(row["category"], str(row["category"]).replace("_", " ").title())
         return ctx
+
+    def _performance_activity(self, listings):
+        period = self.request.GET.get("range", "30d")
+        if period not in ("7d", "30d", "90d", "12m", "custom"):
+            period = "30d"
+
+        performance_listings = listings
+        category = self.request.GET.get("property_type") or self.request.GET.get("category") or ""
+        if category in dict(Listing.Category.choices):
+            performance_listings = performance_listings.filter(category=category)
+        location = (self.request.GET.get("location") or "").strip()
+        if location:
+            performance_listings = performance_listings.filter(city__icontains=location)
+        listing_type = self.request.GET.get("listing_type") or ""
+        if listing_type in dict(Listing.Type.choices):
+            performance_listings = performance_listings.filter(listing_type=listing_type)
+
+        today = timezone.localdate()
+        end_date = today
+        if period == "7d":
+            start_date = end_date - timedelta(days=6)
+        elif period == "90d":
+            start_date = end_date - timedelta(days=89)
+        elif period == "12m":
+            start_date = end_date - timedelta(days=365)
+        elif period == "custom":
+            try:
+                start_date = date.fromisoformat(self.request.GET.get("start", ""))
+            except ValueError:
+                start_date = end_date - timedelta(days=29)
+            try:
+                end_date = date.fromisoformat(self.request.GET.get("end", ""))
+            except ValueError:
+                end_date = today
+            if end_date > today:
+                end_date = today
+            if start_date > end_date:
+                start_date = end_date
+        else:
+            start_date = end_date - timedelta(days=29)
+
+        current_tz = timezone.get_current_timezone()
+        listings = performance_listings
+        listing_ids = listings.values("pk")
+
+        def daily_counts(queryset, field):
+            rows = (
+                queryset.filter(**{f"{field}__date__gte": start_date, f"{field}__date__lte": end_date})
+                .annotate(day=TruncDate(field, tzinfo=current_tz))
+                .values("day")
+                .annotate(n=Count("id"))
+                .order_by("day")
+            )
+            return {row["day"]: row["n"] for row in rows}
+
+        events = ListingView.objects.filter(listing_id__in=listing_ids, created_at__date__gte=start_date, created_at__date__lte=end_date)
+        inquiries_period = Inquiry.objects.filter(listing_id__in=listing_ids, created_at__date__gte=start_date, created_at__date__lte=end_date)
+        favorites_period = Favorite.objects.filter(listing_id__in=listing_ids, created_at__date__gte=start_date, created_at__date__lte=end_date)
+        viewings_period = Appointment.objects.filter(listing_id__in=listing_ids, created_at__date__gte=start_date, created_at__date__lte=end_date)
+        applications_period = Application.objects.filter(listing_id__in=listing_ids, created_at__date__gte=start_date, created_at__date__lte=end_date)
+        new_listings_period = listings.filter(created_at__date__gte=start_date, created_at__date__lte=end_date)
+
+        views_daily = daily_counts(events, "created_at")
+        inquiries_daily = daily_counts(inquiries_period, "created_at")
+        favorites_daily = daily_counts(favorites_period, "created_at")
+        viewings_daily = daily_counts(viewings_period, "created_at")
+        new_listings_daily = daily_counts(new_listings_period, "created_at")
+
+        points = []
+        period_days = max((end_date - start_date).days + 1, 1)
+        for offset in range(period_days):
+            day = start_date + timedelta(days=offset)
+            views = views_daily.get(day, 0)
+            inquiries = inquiries_daily.get(day, 0)
+            points.append(
+                {
+                    "date": day,
+                    "views": views,
+                    "inquiries": inquiries,
+                    "favorites": favorites_daily.get(day, 0),
+                    "viewings": viewings_daily.get(day, 0),
+                    "new_listings": new_listings_daily.get(day, 0),
+                }
+            )
+
+        view_count = events.count()
+        inquiry_count = inquiries_period.count()
+        favorite_count = favorites_period.count()
+        viewing_count = viewings_period.count()
+        application_count = applications_period.count()
+        unique_views = events.exclude(session_key="").values("session_key").distinct().count()
+        engagement_count = inquiry_count + favorite_count + viewing_count + application_count
+        totals = {
+            "views": view_count,
+            "unique_views": unique_views,
+            "inquiries": inquiry_count,
+            "favorites": favorite_count,
+            "viewing_requests": viewing_count,
+            "applications": application_count,
+            "new_listings": new_listings_period.count(),
+            "engagement_rate": round(engagement_count / view_count * 100, 1) if view_count else None,
+            "inquiry_conversion_rate": round(inquiry_count / view_count * 100, 1) if view_count else None,
+            "viewing_conversion_rate": round(viewing_count / view_count * 100, 1) if view_count else None,
+        }
+
+        return {
+            "performance_period": period,
+            "performance_start": start_date,
+            "performance_end": end_date,
+            "performance_points": points,
+            "performance_max": max((point["views"] for point in points), default=0) or 1,
+            "performance_inquiries_max": max((point["inquiries"] for point in points), default=0) or 1,
+            "performance_totals": totals,
+            "most_viewed": listings.order_by("-views", "-updated_at")[:5],
+            "most_contacted": Inquiry.objects.filter(listing_id__in=listing_ids)
+            .values("listing_id", "listing__title")
+            .annotate(n=Count("id"))
+            .order_by("-n")[:5],
+            "most_favorited": Favorite.objects.filter(listing_id__in=listing_ids)
+            .values("listing_id", "listing__title")
+            .annotate(n=Count("id"))
+            .order_by("-n")[:5],
+            "category_distribution": listings.values("category").annotate(n=Count("id")).order_by("-n"),
+            "location_distribution": listings.values("city").annotate(n=Count("id")).order_by("-n")[:8],
+            "sale_rental_distribution": listings.values("listing_type").annotate(n=Count("id")).order_by("listing_type"),
+        }
 
     def _listing_activity(self):
         selected_period = self.request.GET.get("period", "monthly")

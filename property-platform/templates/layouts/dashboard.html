@@ -1,78 +1,155 @@
 {% extends "base.html" %}
+{% load static %}
 {% block body %}
   {% include "components/navbar.html" %}
   {% include "components/messages.html" %}
   {% with current=request.resolver_match.url_name %}
-    <div class="dashboard-shell dashboard-shell--{% if user.is_superuser %}superadmin{% elif user.is_website_admin %}website-admin{% elif user.is_owner %}owner{% else %}client{% endif %} mx-auto flex min-w-0 max-w-[90rem] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start lg:gap-8">
-      <aside class="lg:sticky lg:top-6 lg:w-64 lg:shrink-0">
-        <nav aria-label="Dashboard navigation" class="space-y-0.5 rounded-2xl border border-slate-200 bg-white p-2.5 text-sm shadow-soft lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
-          <div class="dashboard-role-panel mb-2 rounded-xl bg-gradient-to-br from-emerald-950 to-teal-700 px-4 py-4 text-white">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">{% if user.is_superuser %}Superadmin{% else %}{{ user.get_role_display }}{% endif %} workspace</p>
-            <p class="mt-1 truncate font-semibold">{{ user.get_short_name|default:user.get_username }}</p>
-          </div>
-          <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">My account</p>
-          <a {% if current == "client_home" or current == "owner_home" or current == "admin_home" or current == "platform_home" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:index' %}">Dashboard</a>
-          <a class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700" href="{% url 'listings:list' %}">Browse properties</a>
-          <a {% if current == "inbox" or current == "thread" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'messaging:inbox' %}">Messages{% include "components/badge.html" with count=unread_messages %}</a>
-          <a {% if current == "list" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'notifications:list' %}">Notifications{% include "components/badge.html" with count=unread_notifications %}</a>
-          <a {% if current == "profile" or current == "password_change" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'accounts:profile' %}">My profile</a>
+    <div id="dashboard-shell" class="dashboard-shell dashboard-shell--{% if user.is_superuser %}superadmin{% elif user.is_website_admin %}website-admin{% elif user.is_owner %}owner{% else %}client{% endif %} dashboard-professional mx-auto flex min-w-0 max-w-[96rem] flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start lg:gap-8">
+      <aside id="dashboard-sidebar" class="dashboard-sidebar min-w-0" aria-label="Dashboard sidebar">
+        <div class="dashboard-sidebar-brand">
+          <a href="{% url 'dashboard:index' %}" class="dashboard-sidebar-logo">
+            {% if SITE_LOGO_URL %}<img src="{{ SITE_LOGO_URL }}" alt="" class="h-9 w-9 object-contain">{% else %}<span aria-hidden="true">{{ SITE_NAME|first|upper }}</span>{% endif %}
+            <span class="dashboard-sidebar-brand-text"><strong>{{ SITE_NAME }}</strong><small>{% if user.is_superuser %}Superadmin{% else %}{{ user.get_role_display }}{% endif %}</small></span>
+          </a>
+          <button id="dashboard-drawer-close" type="button" class="dashboard-drawer-close no-print" aria-label="Close navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="dashboard-sidebar-collapse" type="button" class="dashboard-sidebar-collapse no-print" aria-label="Collapse sidebar" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="dashboard-role-panel mb-2 rounded-xl px-4 py-4 text-white">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">{% if user.is_superuser %}Superadmin{% else %}{{ user.get_role_display }}{% endif %} workspace</p>
+          <p class="mt-1 truncate font-semibold">{{ user.get_short_name|default:user.get_username }}</p>
+        </div>
+
+        <nav aria-label="Dashboard navigation" class="dashboard-nav space-y-0.5 text-sm">
+          <p class="dashboard-nav-heading">My account</p>
+          <a {% if current == "client_home" or current == "overview" or current == "owner_home" or current == "admin_home" or current == "platform_home" %}aria-current="page"{% endif %} href="{% url 'dashboard:index' %}">{% include "components/dashboard_icon.html" with name="overview" %}<span class="dashboard-nav-label">Dashboard</span></a>
+          <a href="{% url 'listings:list' %}">{% include "components/dashboard_icon.html" with name="search" %}<span class="dashboard-nav-label">Browse properties</span></a>
+          <a {% if current == "inbox" or current == "thread" %}aria-current="page"{% endif %} href="{% url 'messaging:inbox' %}">{% include "components/dashboard_icon.html" with name="messages" %}<span class="dashboard-nav-label">Messages{% include "components/badge.html" with count=unread_messages %}</span></a>
+          <a {% if current == "list" %}aria-current="page"{% endif %} href="{% url 'notifications:list' %}">{% include "components/dashboard_icon.html" with name="notifications" %}<span class="dashboard-nav-label">Notifications{% include "components/badge.html" with count=unread_notifications %}</span></a>
+          <a {% if current == "profile" or current == "password_change" %}aria-current="page"{% endif %} href="{% url 'accounts:profile' %}">{% include "components/dashboard_icon.html" with name="profile" %}<span class="dashboard-nav-label">My profile</span></a>
 
           {% if user.is_website_admin or user.is_superuser %}
             <hr class="my-2">
-            <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{% if user.is_superuser %}Platform control{% else %}Website operations{% endif %}</p>
-            <a {% if current == "owner_listings" or current == "owner_listing_create" or current == "owner_listing_edit" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:owner_listings' %}">Property management</a>
-            <a class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700" href="{% url 'dashboard:owner_listing_create' %}">Create listing</a>
-            <a {% if current == "user_management" or current == "owner_account_create" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:user_management' %}">Client & owner accounts</a>
-            <a {% if current == "audit_log" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:audit_log' %}">Security & audit logs</a>
-            <a {% if current == "month" or current == "week" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'calendar:month' %}">Calendar</a>
-            <a {% if current == "health" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'monitoring:health' %}">Monitoring</a>
-            <a {% if current == "owner_reviews" or current == "admin_review_create" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'social:owner_reviews' %}">Reviews</a>
-            <a {% if current == "financial_reports" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:financial_reports' %}">Financial overview</a>
-            <a class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700" href="{% url 'promotions:list' %}">Promotions</a>
-            <a {% if current == "moderation" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:moderation' %}">Listing review</a>
-            <a {% if current == "admin_inquiries" or current == "owner_inquiries" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:admin_inquiries' %}">Inquiry management</a>
-            <a {% if current == "crm" or current == "crm_create" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:crm' %}">CRM leads</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'inquiries:mine' %}">My sent inquiries</a>
-            <a {% if current == "support" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:support' %}">Support</a>
-            <a {% if current == "incoming" and request.resolver_match.namespace == "appointments" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'appointments:incoming' %}">Viewing requests</a>
-            <a {% if current == "incoming" and request.resolver_match.namespace == "applications" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'applications:incoming' %}">Applications received</a>
-            <a {% if current == "website_settings" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:website_settings' %}">Website settings</a>
-            {% if user.is_superuser %}<a class="block rounded-lg px-3 py-2 font-medium hover:bg-slate-50" href="{% url 'admin:index' %}">Django administration</a>{% endif %}
+            <p class="dashboard-nav-heading">{% if user.is_superuser %}Platform control{% else %}Website operations{% endif %}</p>
+            <a {% if current == "owner_listings" or current == "owner_listing_create" or current == "owner_listing_edit" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_listings' %}">{% include "components/dashboard_icon.html" with name="properties" %}<span class="dashboard-nav-label">Property management</span></a>
+            <a {% if current == "owner_listing_create" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_listing_create' %}">{% include "components/dashboard_icon.html" with name="add" %}<span class="dashboard-nav-label">Create listing</span></a>
+            <a {% if current == "user_management" or current == "owner_account_create" %}aria-current="page"{% endif %} href="{% url 'dashboard:user_management' %}">{% include "components/dashboard_icon.html" with name="users" %}<span class="dashboard-nav-label">Client & owner accounts</span></a>
+            <a {% if current == "audit_log" %}aria-current="page"{% endif %} href="{% url 'dashboard:audit_log' %}">{% include "components/dashboard_icon.html" with name="security" %}<span class="dashboard-nav-label">Security & audit logs</span></a>
+            <a {% if current == "month" or current == "week" %}aria-current="page"{% endif %} href="{% url 'calendar:month' %}">{% include "components/dashboard_icon.html" with name="calendar" %}<span class="dashboard-nav-label">Calendar</span></a>
+            <a {% if current == "health" %}aria-current="page"{% endif %} href="{% url 'monitoring:health' %}">{% include "components/dashboard_icon.html" with name="reports" %}<span class="dashboard-nav-label">Monitoring</span></a>
+            <a {% if current == "owner_reviews" or current == "admin_review_create" %}aria-current="page"{% endif %} href="{% url 'social:owner_reviews' %}">{% include "components/dashboard_icon.html" with name="reviews" %}<span class="dashboard-nav-label">Reviews</span></a>
+            <a {% if current == "financial_reports" %}aria-current="page"{% endif %} href="{% url 'dashboard:financial_reports' %}">{% include "components/dashboard_icon.html" with name="money" %}<span class="dashboard-nav-label">Financial overview</span></a>
+            <a href="{% url 'promotions:list' %}">{% include "components/dashboard_icon.html" with name="reports" %}<span class="dashboard-nav-label">Promotions</span></a>
+            <a {% if current == "moderation" %}aria-current="page"{% endif %} href="{% url 'dashboard:moderation' %}">{% include "components/dashboard_icon.html" with name="reviews" %}<span class="dashboard-nav-label">Listing review</span></a>
+            <a {% if current == "admin_inquiries" or current == "owner_inquiries" %}aria-current="page"{% endif %} href="{% url 'dashboard:admin_inquiries' %}">{% include "components/dashboard_icon.html" with name="inquiries" %}<span class="dashboard-nav-label">Inquiry management</span></a>
+            <a {% if current == "crm" or current == "crm_create" %}aria-current="page"{% endif %} href="{% url 'dashboard:crm' %}">{% include "components/dashboard_icon.html" with name="users" %}<span class="dashboard-nav-label">CRM leads</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page"{% endif %} href="{% url 'inquiries:mine' %}">{% include "components/dashboard_icon.html" with name="messages" %}<span class="dashboard-nav-label">My sent inquiries</span></a>
+            <a {% if current == "support" %}aria-current="page"{% endif %} href="{% url 'dashboard:support' %}">{% include "components/dashboard_icon.html" with name="inquiries" %}<span class="dashboard-nav-label">Support</span></a>
+            <a {% if current == "incoming" and request.resolver_match.namespace == "appointments" %}aria-current="page"{% endif %} href="{% url 'appointments:incoming' %}">{% include "components/dashboard_icon.html" with name="calendar" %}<span class="dashboard-nav-label">Viewing requests</span></a>
+            <a {% if current == "incoming" and request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %} href="{% url 'applications:incoming' %}">{% include "components/dashboard_icon.html" with name="applications" %}<span class="dashboard-nav-label">Applications received</span></a>
+            <a {% if current == "website_settings" %}aria-current="page"{% endif %} href="{% url 'dashboard:website_settings' %}">{% include "components/dashboard_icon.html" with name="settings" %}<span class="dashboard-nav-label">Website settings</span></a>
+            {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% include "components/dashboard_icon.html" with name="settings" %}<span class="dashboard-nav-label">Django administration</span></a>{% endif %}
           {% elif user.is_owner %}
             <hr class="my-2">
-            <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Owner workspace</p>
-            <a {% if current == "owner_home" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:owner_home' %}">Business overview</a>
-            <a {% if current == "owner_listings" or current == "owner_listing_create" or current == "owner_listing_edit" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:owner_listings' %}">My properties</a>
-            <a class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700" href="{% url 'dashboard:owner_listing_create' %}">Create listing</a>
-            <a {% if current == "owner_inquiries" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:owner_inquiries' %}">Guest inquiries</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'inquiries:mine' %}">My sent inquiries</a>
-            <a {% if current == "audit_log" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:audit_log' %}">My activity</a>
-            <a {% if current == "owner_report" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'finance:owner_report' %}">Financial records</a>
-            <a {% if current == "incoming" and request.resolver_match.namespace == "appointments" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'appointments:incoming' %}">Viewing requests</a>
-            <a {% if current == "incoming" and request.resolver_match.namespace == "applications" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'applications:incoming' %}">Applications received</a>
-            <a {% if current == "owner_social" or current == "owner_social_delete" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'dashboard:owner_social' %}">Contact channels</a>
+            <p class="dashboard-nav-heading">Owner workspace</p>
+            <a {% if current == "owner_home" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_home' %}">{% include "components/dashboard_icon.html" with name="overview" %}<span class="dashboard-nav-label">Business overview</span></a>
+            <a {% if current == "owner_listings" or current == "owner_listing_create" or current == "owner_listing_edit" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_listings' %}">{% include "components/dashboard_icon.html" with name="properties" %}<span class="dashboard-nav-label">My properties</span></a>
+            <a {% if current == "owner_listing_create" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_listing_create' %}">{% include "components/dashboard_icon.html" with name="add" %}<span class="dashboard-nav-label">Create listing</span></a>
+            <a {% if current == "owner_inquiries" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_inquiries' %}">{% include "components/dashboard_icon.html" with name="inquiries" %}<span class="dashboard-nav-label">Guest inquiries</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page"{% endif %} href="{% url 'inquiries:mine' %}">{% include "components/dashboard_icon.html" with name="messages" %}<span class="dashboard-nav-label">My sent inquiries</span></a>
+            <a {% if current == "audit_log" %}aria-current="page"{% endif %} href="{% url 'dashboard:audit_log' %}">{% include "components/dashboard_icon.html" with name="reports" %}<span class="dashboard-nav-label">My activity</span></a>
+            <a {% if current == "owner_report" %}aria-current="page"{% endif %} href="{% url 'finance:owner_report' %}">{% include "components/dashboard_icon.html" with name="money" %}<span class="dashboard-nav-label">Financial records</span></a>
+            <a {% if current == "incoming" and request.resolver_match.namespace == "appointments" %}aria-current="page"{% endif %} href="{% url 'appointments:incoming' %}">{% include "components/dashboard_icon.html" with name="calendar" %}<span class="dashboard-nav-label">Viewing requests</span></a>
+            <a {% if current == "incoming" and request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %} href="{% url 'applications:incoming' %}">{% include "components/dashboard_icon.html" with name="applications" %}<span class="dashboard-nav-label">Applications received</span></a>
+            <a {% if current == "owner_reviews" or current == "owner_social" or current == "owner_social_delete" %}aria-current="page"{% endif %} href="{% url 'social:owner_reviews' %}">{% include "components/dashboard_icon.html" with name="reviews" %}<span class="dashboard-nav-label">Reviews and ratings</span></a>
+            <a {% if current == "owner_social" or current == "owner_social_delete" %}aria-current="page"{% endif %} href="{% url 'dashboard:owner_social' %}">{% include "components/dashboard_icon.html" with name="messages" %}<span class="dashboard-nav-label">Contact channels</span></a>
           {% else %}
-            <a {% if current == "favorites" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'listings:favorites' %}">Saved properties</a>
-            <a {% if current == "saved_searches" or current == "save_search" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'listings:saved_searches' %}">Saved searches</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'inquiries:mine' %}">My inquiries</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "appointments" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'appointments:mine' %}">My viewings</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "applications" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'applications:mine' %}">My applications</a>
-            <a {% if current == "mine" and request.resolver_match.namespace == "orders" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'orders:mine' %}">My orders</a>
-            <a {% if current == "cart" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'orders:cart' %}">Cart</a>
-            <a {% if current == "client_reviews" %}aria-current="page" class="block rounded-lg px-3 py-2 font-semibold"{% else %}class="block rounded-lg px-3 py-2 hover:bg-brand-50 hover:text-brand-700"{% endif %} href="{% url 'social:client_reviews' %}">Review the website</a>
+            <p class="dashboard-nav-heading">Client workspace</p>
+            <a {% if current == "favorites" %}aria-current="page"{% endif %} href="{% url 'listings:favorites' %}">{% include "components/dashboard_icon.html" with name="saved" %}<span class="dashboard-nav-label">Saved properties</span></a>
+            <a {% if current == "saved_searches" or current == "save_search" %}aria-current="page"{% endif %} href="{% url 'listings:saved_searches' %}">{% include "components/dashboard_icon.html" with name="search" %}<span class="dashboard-nav-label">Saved searches</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "inquiries" %}aria-current="page"{% endif %} href="{% url 'inquiries:mine' %}">{% include "components/dashboard_icon.html" with name="inquiries" %}<span class="dashboard-nav-label">My inquiries</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "appointments" %}aria-current="page"{% endif %} href="{% url 'appointments:mine' %}">{% include "components/dashboard_icon.html" with name="calendar" %}<span class="dashboard-nav-label">My viewings</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %} href="{% url 'applications:mine' %}">{% include "components/dashboard_icon.html" with name="applications" %}<span class="dashboard-nav-label">My applications</span></a>
+            <a {% if current == "mine" and request.resolver_match.namespace == "orders" %}aria-current="page"{% endif %} href="{% url 'orders:mine' %}">{% include "components/dashboard_icon.html" with name="orders" %}<span class="dashboard-nav-label">My orders</span></a>
+            <a {% if current == "cart" %}aria-current="page"{% endif %} href="{% url 'orders:cart' %}">{% include "components/dashboard_icon.html" with name="orders" %}<span class="dashboard-nav-label">Cart</span></a>
+            <a {% if current == "client_reviews" %}aria-current="page"{% endif %} href="{% url 'social:client_reviews' %}">{% include "components/dashboard_icon.html" with name="reviews" %}<span class="dashboard-nav-label">Review the website</span></a>
+            <a href="{% url 'listings:list' %}#explore">{% include "components/dashboard_icon.html" with name="map" %}<span class="dashboard-nav-label">Map search</span></a>
           {% endif %}
         </nav>
+
+        <form method="post" action="{% url 'accounts:logout' %}" class="dashboard-sidebar-logout">{% csrf_token %}
+          <button type="submit">{% include "components/dashboard_icon.html" with name="logout" %}<span class="dashboard-nav-label">Log out</span></button>
+        </form>
       </aside>
+
+      <button id="dashboard-drawer-backdrop" class="dashboard-drawer-backdrop no-print" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
       <main id="main-content" class="min-w-0 flex-1">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5">
-          <div>
-            <p class="mb-1 text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">{{ SITE_NAME }} · {% if user.is_superuser %}Superadmin{% else %}{{ user.get_role_display }}{% endif %}</p>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ page_title }}</h1>
+        <div class="dashboard-topbar no-print">
+          <div class="flex min-w-0 items-center gap-3">
+            <button id="dashboard-drawer-open" type="button" class="dashboard-drawer-open" aria-label="Open navigation" aria-controls="dashboard-sidebar" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+            </button>
+            <form method="get" action="{% url 'listings:list' %}" class="dashboard-topbar-search" role="search">
+              <label class="sr-only" for="dashboard-search">Search properties</label>
+              {% include "components/dashboard_icon.html" with name="search" %}
+              <input id="dashboard-search" type="search" name="q" placeholder="Search properties, locations, agents" autocomplete="off">
+            </form>
           </div>
-          <a href="{% url 'listings:list' %}" class="inline-flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800">View public site</a>
+          <div class="dashboard-topbar-actions">
+            <details class="dashboard-menu dashboard-notification-center">
+              <summary aria-label="Notification center" title="Notifications">
+                {% include "components/dashboard_icon.html" with name="notifications" %}
+                {% if unread_notifications %}<span class="dashboard-notification-count">{{ unread_notifications }}</span>{% endif %}
+              </summary>
+              <div class="dashboard-dropdown">
+                <p>Notification center</p>
+                <a href="{% url 'notifications:list' %}">View all notifications</a>
+                {% if unread_notifications %}<a href="{% url 'notifications:list' %}">{{ unread_notifications }} unread</a>{% else %}<span class="text-slate-500">No unread notifications</span>{% endif %}
+              </div>
+            </details>
+            {% if user.is_owner or user.is_website_admin or user.is_superuser %}
+              <a href="{% url 'dashboard:owner_listing_create' %}" class="dashboard-quick-action">+ Create listing</a>
+            {% else %}
+              <a href="{% url 'listings:list' %}" class="dashboard-quick-action">Browse properties</a>
+            {% endif %}
+            <details class="dashboard-menu dashboard-profile-menu">
+              <summary aria-label="Profile menu">
+                {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="" class="dashboard-profile-avatar">{% else %}<span class="dashboard-profile-avatar dashboard-profile-avatar--initial" aria-hidden="true">{{ user.get_short_name|default:user.get_username|first|upper }}</span>{% endif %}
+                <span class="dashboard-profile-name">{{ user.get_short_name|default:user.get_username }}</span>
+              </summary>
+              <div class="dashboard-dropdown dashboard-dropdown--end">
+                <a href="{% url 'accounts:profile' %}">My profile</a>
+                <a href="{% url 'accounts:password_change' %}">Account security</a>
+                <a href="{% url 'accounts:active_sessions' %}">Active sessions</a>
+                <a href="{% url 'dashboard:index' %}">Dashboard</a>
+                <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="dashboard-page-heading mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5">
+          <div class="min-w-0">
+            <nav aria-label="Breadcrumb" class="dashboard-breadcrumb">
+              <a href="{% url 'dashboard:index' %}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">{{ page_title }}</span>
+            </nav>
+            <p class="mb-1 mt-1 text-xs font-semibold uppercase tracking-[0.15em] text-emerald-700">{{ SITE_NAME }} · {% if user.is_superuser %}Superadmin{% else %}{{ user.get_role_display }}{% endif %}</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ page_title }}</h1>
+            <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ page_subtitle|default:"Manage your activity, insights and next actions in one place." }}</p>
+            <p class="mt-2 text-xs text-slate-400">{% now "l, d F Y" %}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <a href="{% url 'listings:list' %}" class="inline-flex items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800">View public site</a>
+          </div>
         </div>
         {% block content %}{% endblock %}
       </main>
     </div>
   {% endwith %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}
