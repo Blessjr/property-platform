@@ -23,7 +23,7 @@ def phone_region_field():
 
 
 class LoginForm(TailwindFormMixin, AuthenticationForm):
-    pass
+    remember = forms.BooleanField(required=False, label="Keep me signed in for 30 days")
 
 
 class StyledPasswordChangeForm(TailwindFormMixin, PasswordChangeForm):
