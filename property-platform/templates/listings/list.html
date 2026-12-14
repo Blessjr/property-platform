@@ -124,6 +124,15 @@
   </div>
 </section>
 
+<!-- Promotional banners -->
+{% if promotional_banners %}
+<section class="mt-8 space-y-3">
+  {% for promo in promotional_banners %}
+  <div data-reveal class="rounded-2xl border border-gold-200 bg-gold-50 p-4 shadow-card"><p class="font-semibold text-brand-900">{{ promo.title }}</p><p class="mt-1 text-sm text-slate-600">{{ promo.body }}</p></div>
+  {% endfor %}
+</section>
+{% endif %}
+
 <!-- Stats -->
 <section class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
   <div data-reveal class="card flex items-center gap-3 p-4">
@@ -210,6 +219,17 @@
   </div>
   {{ map_properties|json_script:"property-map-data" }}
 </section>
+
+<!-- Recommended for you -->
+{% if recommendations %}
+<section class="mt-16" id="recommended">
+  <div data-reveal class="mb-6">
+    <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "Recommended for you" %}</p>
+    <h2 class="section-heading mt-2">{% trans "Picked for your interests" %}</h2>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{% for l in recommendations %}{% include "components/listing_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
 
 <!-- Featured -->
 <section id="featured" class="mt-16 scroll-mt-24">
