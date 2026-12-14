@@ -6,27 +6,77 @@
 
 {% block content %}
 <!-- Hero -->
-<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 px-5 py-10 text-white shadow-lift sm:px-8 sm:py-14 lg:px-14">
-  <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold-500/15 blur-3xl" aria-hidden="true"></div>
-  <div class="relative mx-auto max-w-5xl">
-    <span class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-gold-200">
-      <span aria-hidden="true">🇦🇪</span> {% trans "Dubai · United Arab Emirates" %} · {% trans "Prices in AED" %}
-    </span>
-    <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-emerald-200">{% trans "A better way to find your place" %}</p>
-    <h1 class="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Find a place that feels like yours.</h1>
-    <p class="mt-4 max-w-2xl text-base leading-7 text-emerald-50 sm:text-lg">{% trans "Search trusted local listings across Dubai, compare prices in AED and find the right property for your next move." %}</p>
+<section class="relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white shadow-lift">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_15%_0%,#1e40af_0%,transparent_60%)] opacity-80"></div>
+    <div class="absolute -right-24 -top-32 h-96 w-96 rounded-full bg-gold-500/20 blur-3xl"></div>
+    <div class="absolute inset-0 blueprint-grid opacity-70"></div>
+    <div class="absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-brand-500/20 blur-3xl"></div>
+    <div class="absolute right-10 top-1/2 hidden -translate-y-1/2 lg:block">
+      <div class="h-[26rem] w-[26rem] rounded-full border border-white/10"></div>
+      <div class="absolute inset-8 rounded-full border border-white/10"></div>
+      <div class="absolute inset-20 rounded-full border border-gold-300/20"></div>
+      <span class="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-300 shadow-[0_0_0_6px_rgba(221,196,127,0.12)]"></span>
+    </div>
+  </div>
 
-    <form method="get" class="mt-8 rounded-2xl bg-white p-3 text-slate-800 shadow-xl sm:p-4">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="relative px-5 pb-8 pt-12 sm:px-8 sm:pt-16 lg:px-14 lg:pb-10 lg:pt-20">
+    <div class="max-w-3xl">
+      <span data-reveal class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-2xs font-semibold tracking-wide text-gold-200 backdrop-blur">
+        <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-300 opacity-70"></span>
+          <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-gold-300"></span>
+        </span>
+        {% trans "Dubai · United Arab Emirates" %} <span class="text-white/30">/</span> {% trans "Prices in AED" %}
+      </span>
+      <p data-reveal class="mt-7 flex items-center gap-2.5 text-2xs font-semibold uppercase tracking-[0.2em] text-brand-200">
+        <span class="h-px w-8 bg-gold-400" aria-hidden="true"></span>
+        {% trans "A better way to find your place" %}
+      </p>
+      <h1 data-reveal class="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-[3.75rem]">
+        {% trans "Find a place that feels like yours." %}
+      </h1>
+      <p data-reveal class="mt-5 max-w-2xl text-base leading-7 text-brand-100/80 sm:text-lg sm:leading-8">
+        {% trans "Search trusted local listings across Dubai, compare prices in AED and find the right property for your next move." %}
+      </p>
+      <div data-reveal class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-brand-100/70">
+        <span class="inline-flex items-center gap-1.5"><svg aria-hidden="true" class="h-4 w-4 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 6v6c0 4.4 3.4 7.7 8 9 4.6-1.3 8-4.6 8-9V6l-8-3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>{% trans "RERA / DLD aligned" %}</span>
+        <span class="inline-flex items-center gap-1.5"><svg aria-hidden="true" class="h-4 w-4 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9.2c-.6-.8-1.7-1.2-2.9-1.2-1.7 0-3 .8-3 2.1 0 3 6 1.5 6 4.2 0 1.3-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.3M12 6v12"/></svg>{% trans "Clear AED pricing" %}</span>
+        <span class="inline-flex items-center gap-1.5"><svg aria-hidden="true" class="h-4 w-4 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-3.2-.6L4 21l1.7-4.4A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>{% trans "Direct owner contact" %}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search panel -->
+  <div class="relative px-3 pb-4 sm:px-8 lg:px-10">
+    <form method="get" data-reveal class="rounded-3xl border border-white/60 bg-white/95 p-4 text-slate-800 shadow-lift backdrop-blur sm:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">{% trans "Search properties" %}</h2>
+          <p class="mt-0.5 text-xs text-slate-500">{% trans "Keyword, location, price and type — in one place." %}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <a href="{% url 'listings:list' %}?type=SALE" class="chip {% if request.GET.type == 'SALE' %}chip-active{% endif %}">{% trans "Buy" %}</a>
+          <a href="{% url 'listings:list' %}?type=RENT" class="chip {% if request.GET.type == 'RENT' %}chip-active{% endif %}">{% trans "Rent" %}</a>
+          <a href="{% url 'listings:list' %}" class="chip {% if not request.GET.type %}chip-active{% endif %}">{% trans "All" %}</a>
+        </div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {% include "components/form_field.html" with field=filter_form.q wrapper_class="" %}
         {% include "components/form_field.html" with field=filter_form.city wrapper_class="" %}
         {% include "components/form_field.html" with field=filter_form.country wrapper_class="" %}
         {% include "components/form_field.html" with field=filter_form.type wrapper_class="" %}
         {% include "components/form_field.html" with field=filter_form.category wrapper_class="" %}
       </div>
-      <details class="mt-3 border-t border-slate-100 pt-3">
-        <summary class="cursor-pointer text-sm font-medium text-slate-600 hover:text-emerald-700">{% trans "More filters" %}</summary>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <details data-filters-advanced class="group mt-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-600 transition hover:text-brand-800 [&::-webkit-details-marker]:hidden">
+          <span class="inline-flex items-center gap-2">
+            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+            {% trans "More filters" %}
+          </span>
+          <svg aria-hidden="true" class="h-4 w-4 text-slate-400 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="mt-3 grid gap-3 pb-1 sm:grid-cols-2 lg:grid-cols-4">
           {% include "components/form_field.html" with field=filter_form.min_price wrapper_class="" %}
           {% include "components/form_field.html" with field=filter_form.max_price wrapper_class="" %}
           {% include "components/form_field.html" with field=filter_form.min_bedrooms wrapper_class="" %}
@@ -43,144 +93,162 @@
           {% include "components/form_field.html" with field=filter_form.furnished wrapper_class="" %}
         </div>
       </details>
-      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-xs text-slate-500">{% trans "Search by keyword, country, city, neighborhood or address. Your device location is never required." %}</p>
-        <button class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">{% trans "Search properties" %}</button>
+      <div class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p class="flex items-start gap-2 text-xs leading-5 text-slate-500">
+          <svg aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-4.6-6-9.5a6 6 0 1 1 12 0C18 16.4 12 21 12 21Z"/><circle cx="12" cy="11" r="2"/></svg>
+          {% trans "Search by keyword, country, city, neighborhood or address. Your device location is never required." %}
+        </p>
+        <button class="btn btn-primary btn-lg shrink-0">
+          {% trans "Search properties" %}
+          <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
     </form>
+  </div>
 
-    <form id="ai-search-form" data-url="{% url 'assistant:search' %}" class="mt-4 flex flex-col gap-2 sm:flex-row">
+  <!-- Assistant -->
+  <div class="relative px-5 pb-10 pt-4 sm:px-8 lg:px-14">
+    <form id="ai-search-form" data-url="{% url 'assistant:search' %}" class="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row">
       <label for="ai-query" class="sr-only">{% trans "Describe the property you are looking for" %}</label>
-      <input id="ai-query" type="text" maxlength="300" autocomplete="off"
-             placeholder="{% trans 'Or describe it: “2 bedroom apartment to rent in Dubai Marina under 150k”' %}"
-             class="min-w-0 flex-1 rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-emerald-100 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/60">
-      <button class="rounded-xl border border-white/40 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">{% trans "Search with assistant" %}</button>
+      <div class="relative flex-1">
+        <svg aria-hidden="true" class="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <input id="ai-query" type="text" maxlength="300" autocomplete="off"
+               placeholder="{% trans 'Describe it: “2 bed in Dubai Marina, under 150k”' %}"
+               class="w-full min-h-[48px] rounded-xl border border-white/20 bg-white/[0.07] py-3 pe-4 ps-11 text-sm text-white placeholder:text-brand-200/60 backdrop-blur transition focus:border-white/50 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/30">
+      </div>
+      <button class="btn min-h-[48px] shrink-0 border border-white/25 bg-white/10 text-white backdrop-blur hover:bg-white/20">
+        {% trans "Search with assistant" %}
+      </button>
     </form>
-    <p id="ai-status" role="status" aria-live="polite" class="mt-2 min-h-5 text-xs text-emerald-100"></p>
+    <p id="ai-status" role="status" aria-live="polite" class="mx-auto mt-2 min-h-5 max-w-3xl text-center text-xs text-brand-200/80 sm:text-start"></p>
   </div>
 </section>
-
-<!-- Promotional banners -->
-{% if promotional_banners %}
-<section class="mt-8 space-y-3">
-  {% for promo in promotional_banners %}
-  <div class="rounded-2xl border border-gold-200 bg-gold-50 p-4 shadow-sm"><p class="font-semibold text-brand-900">{{ promo.title }}</p><p class="mt-1 text-sm text-slate-600">{{ promo.note }}</p></div>
-  {% endfor %}
-</section>
-{% endif %}
 
 <!-- Stats -->
 <section class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800">{{ published_count }}</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Published listings" %}</p></div>
-  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800">{{ categories|length }}</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Property types" %}</p></div>
-  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-gold-700">AED</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "United Arab Emirates Dirham" %}</p></div>
-  <div class="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm"><p class="text-3xl font-bold tracking-tight text-brand-800" aria-hidden="true">🇦🇪</p><p class="mt-1 text-xs font-medium text-slate-500">{% trans "Dubai · UAE" %}</p></div>
+  <div data-reveal class="card flex items-center gap-3 p-4">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg></span>
+    <div class="min-w-0">
+      <p class="text-2xl font-bold tracking-tight text-slate-900"><span data-count-to="{{ published_count }}">{{ published_count }}</span></p>
+      <p class="stat-label">{% trans "Published listings" %}</p>
+    </div>
+  </div>
+  <div data-reveal class="card flex items-center gap-3 p-4">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-700" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+    <div class="min-w-0">
+      <p class="text-2xl font-bold tracking-tight text-slate-900"><span data-count-to="{{ categories|length }}">{{ categories|length }}</span></p>
+      <p class="stat-label">{% trans "Property types" %}</p>
+    </div>
+  </div>
+  <div data-reveal class="card flex items-center gap-3 p-4">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M15 9.2c-.6-.8-1.7-1.2-2.9-1.2-1.7 0-3 .8-3 2.1 0 3 6 1.5 6 4.2 0 1.3-1.3 2.1-3 2.1-1.3 0-2.4-.5-3-1.3M12 6v12"/></svg></span>
+    <div class="min-w-0">
+      <p class="text-2xl font-bold tracking-tight text-slate-900">AED</p>
+      <p class="stat-label">{% trans "United Arab Emirates Dirham" %}</p>
+    </div>
+  </div>
+  <div data-reveal class="card flex items-center gap-3 p-4">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700" aria-hidden="true">🇦🇪</span>
+    <div class="min-w-0">
+      <p class="text-2xl font-bold tracking-tight text-slate-900">UAE</p>
+      <p class="stat-label">{% trans "Dubai · UAE" %}</p>
+    </div>
+  </div>
 </section>
 
 <!-- Explore + map -->
-<section id="explore" class="mt-10 scroll-mt-6">
-  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <p class="text-sm font-semibold text-emerald-700">{% trans "Browse available properties" %}</p>
-      <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Find your next place" %}</h2>
-      <p class="mt-1 text-sm text-slate-600">{{ search_results|length }} {% trans "matching listing" %}{{ search_results|length|pluralize }}. {% trans "Refine by location, price, type, or features above." %}</p>
+<section id="explore" class="mt-14 scroll-mt-24">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div data-reveal>
+      <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "Browse available properties" %}</p>
+      <h2 class="section-heading mt-2">{% trans "Find your next place" %}</h2>
+      <p class="section-lead">{{ search_results|length }} {% trans "matching listing" %}{{ search_results|length|pluralize }}. {% trans "Refine by location, price, type, or features above." %}</p>
     </div>
+    <a href="#featured" data-reveal class="btn btn-secondary btn-sm">{% trans "Featured properties" %}</a>
   </div>
-  <section class="mb-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5" aria-labelledby="nearby-map-heading">
-    <div class="mb-4 flex flex-wrap items-start justify-between gap-4">
+
+  <section class="mb-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-card" aria-labelledby="nearby-map-heading">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 p-4 sm:p-5">
       <div>
-        <h3 id="nearby-map-heading" class="font-semibold text-slate-900">{% trans "Explore properties on the map" %}</h3>
-        <p class="mt-1 max-w-2xl text-sm text-slate-500">{% blocktrans with site=SITE_NAME %}Property pins are approximate unless the owner explicitly shares an exact location. Your device location is optional and is never saved by {{ site }}.{% endblocktrans %}</p>
+        <h3 id="nearby-map-heading" class="flex items-center gap-2 font-semibold text-slate-900">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-700" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20 3 17V4l6 3 6-3 6 3v13l-6-3-6 3Z"/><path stroke-linecap="round" d="M9 7v13M15 4v13"/></svg></span>
+          {% trans "Explore properties on the map" %}
+        </h3>
+        <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{% blocktrans with site=SITE_NAME %}Property pins are approximate unless the owner explicitly shares an exact location. Your device location is optional and is never saved by {{ site }}.{% endblocktrans %}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" data-map-use-location class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "Use my location" %}</button>
+        <button type="button" data-map-use-location class="btn btn-primary btn-sm">{% trans "Use my location" %}</button>
         <label for="nearby-radius" class="sr-only">{% trans "Nearby search radius" %}</label>
-        <select id="nearby-radius" data-map-radius class="rounded-lg border-slate-300 text-sm">
+        <select id="nearby-radius" data-map-radius class="input min-h-[36px] w-auto rounded-lg py-1.5 text-sm">
           <option value="5">{% trans "Within 5 km" %}</option>
           <option value="10">{% trans "Within 10 km" %}</option>
           <option value="25" selected>{% trans "Within 25 km" %}</option>
           <option value="50">{% trans "Within 50 km" %}</option>
           <option value="100">{% trans "Within 100 km" %}</option>
         </select>
-        <button type="button" data-map-clear-location class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{% trans "Show all" %}</button>
+        <button type="button" data-map-clear-location class="btn btn-secondary btn-sm">{% trans "Show all" %}</button>
       </div>
     </div>
-    <p data-map-status role="status" aria-live="polite" class="mb-3 min-h-5 text-sm text-slate-600">{% trans "Select “Use my location” to find nearby listings. Map pins shown here are approximate by default." %}</p>
-    <div data-property-map data-map-data-id="property-map-data" role="application" aria-label="{% trans 'Map of matching properties' %}" class="property-map"></div>
-    <p data-map-no-properties hidden class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{% trans "No matching listings have map pins yet. Owners can add a pin from their property dashboard." %}</p>
+    <div class="p-4 sm:p-5">
+      <p data-map-status role="status" aria-live="polite" class="mb-3 min-h-5 text-sm text-slate-600">{% trans "Select “Use my location” to find nearby listings. Map pins shown here are approximate by default." %}</p>
+      <div data-property-map data-map-data-id="property-map-data" role="application" aria-label="{% trans 'Map of matching properties' %}" class="property-map"></div>
+      <p data-map-no-properties hidden class="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-500">{% trans "No matching listings have map pins yet. Owners can add a pin from their property dashboard." %}</p>
+    </div>
   </section>
-  <div id="property-results" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+  <div id="property-results" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     {% for l in search_results %}
-      <a data-property-result="{{ l.pk }}" href="{{ l.get_absolute_url }}" class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
-        {% if l.cover %}<img src="{{ l.cover.image.url }}" alt="{{ l.cover.display_alt|default:l.title }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
-        {% else %}<div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-brand-50 to-slate-100 text-sm text-slate-400">{% trans "Property photo" %}</div>{% endif %}
-        <div class="flex flex-1 flex-col p-4">
-          <p class="font-semibold text-slate-900 group-hover:text-emerald-800">{{ l.title }}</p>
-          <p class="mt-1 text-sm text-slate-500">{{ l.get_category_display }} · {{ l.get_listing_type_display }} · {{ l.city }}, {{ l.country_name }}</p>
-          <p class="mt-3 text-lg font-bold text-emerald-700">{{ l.price|money:l.currency }}{% if l.rent_period %}<span class="text-sm font-medium text-slate-500"> / {{ l.rent_period }}</span>{% endif %}</p>
-        </div>
-      </a>
+      {% include "components/listing_card.html" %}
     {% empty %}
-      <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center sm:col-span-2 xl:col-span-3">
-        <p class="font-semibold text-slate-800">{% trans "No matching properties yet" %}</p>
-        <p class="mt-1 text-sm text-slate-500">{% trans "Try another city or adjust your filters." %}</p>
+      <div class="empty-state sm:col-span-2 xl:col-span-3">
+        <span class="empty-state-icon" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg></span>
+        <p class="font-semibold text-slate-900">{% trans "No matching properties yet" %}</p>
+        <p class="mt-1 max-w-sm text-sm text-slate-500">{% trans "Try another city or adjust your filters." %}</p>
+        <a href="{% url 'listings:list' %}" class="btn btn-secondary btn-sm mt-4">{% trans "Clear filters" %}</a>
       </div>
     {% endfor %}
   </div>
   {{ map_properties|json_script:"property-map-data" }}
 </section>
 
-<!-- Recommended for you -->
-{% if recommendations %}
-<section class="mt-14" id="recommended">
-  <div class="mb-5"><p class="text-sm font-semibold text-emerald-700">{% trans "Recommended for you" %}</p><h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Picked for your interests" %}</h2></div>
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{% for l in recommendations %}{% include "components/listing_card.html" %}{% endfor %}</div>
-</section>
-{% endif %}
-
 <!-- Featured -->
-<section id="featured" class="mt-14 scroll-mt-6">
-  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <p class="text-sm font-semibold text-emerald-700">{% trans "A place to get started" %}</p>
-      <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Featured properties" %}</h2>
+<section id="featured" class="mt-16 scroll-mt-24">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div data-reveal>
+      <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "A place to get started" %}</p>
+      <h2 class="section-heading mt-2">{% trans "Featured properties" %}</h2>
     </div>
-    <a href="#explore" class="text-sm font-semibold text-emerald-700 hover:text-emerald-900">{% trans "Browse listings" %}</a>
+    <a href="#explore" class="btn btn-secondary btn-sm">{% trans "Browse listings" %}</a>
   </div>
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     {% for l in featured_listings %}
-      <a href="{{ l.get_absolute_url }}" class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md">
-        {% if l.cover %}<img src="{{ l.cover.image.url }}" alt="{{ l.cover.display_alt|default:l.title }}" loading="lazy" class="aspect-[4/3] w-full object-cover transition group-hover:scale-[1.02]">
-        {% else %}<div class="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-brand-50 to-slate-100 text-sm text-slate-400">{% trans "Property photo" %}</div>{% endif %}
-        <div class="flex flex-1 flex-col p-4">
-          <div class="flex items-start justify-between gap-3">
-            <p class="font-semibold text-slate-900 group-hover:text-emerald-800">{{ l.title }}</p>
-            {% if l.featured %}<span class="shrink-0 rounded-full bg-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-800">{% trans "Featured" %}</span>{% endif %}
-          </div>
-          <p class="mt-1 text-sm text-slate-500">{{ l.get_category_display }} · {{ l.get_listing_type_display }} · {{ l.city }}, {{ l.country_name }}</p>
-          <p class="mt-3 text-lg font-bold text-emerald-700">{{ l.price|money:l.currency }}{% if l.rent_period %}<span class="text-sm font-medium text-slate-500"> / {{ l.rent_period }}</span>{% endif %}</p>
-        </div>
-      </a>
+      {% include "components/listing_card.html" %}
     {% empty %}
-      <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center sm:col-span-2 xl:col-span-3">
-        <p class="font-semibold text-slate-800">{% trans "New places are on the way" %}</p>
-        <p class="mt-1 text-sm text-slate-500">{% trans "Published properties will appear here as soon as they are available." %}</p>
+      <div class="empty-state sm:col-span-2 xl:col-span-3">
+        <span class="empty-state-icon" aria-hidden="true"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg></span>
+        <p class="font-semibold text-slate-900">{% trans "New places are on the way" %}</p>
+        <p class="mt-1 max-w-sm text-sm text-slate-500">{% trans "Published properties will appear here as soon as they are available." %}</p>
       </div>
     {% endfor %}
   </div>
 </section>
 
 <!-- Categories -->
-<section class="mt-14">
-  <div class="mb-5">
-    <p class="text-sm font-semibold text-emerald-700">{% trans "Find the right fit" %}</p>
-    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Browse by property type" %}</h2>
+<section class="mt-16">
+  <div class="mb-6" data-reveal>
+    <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "Find the right fit" %}</p>
+    <h2 class="section-heading mt-2">{% trans "Browse by property type" %}</h2>
   </div>
   <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
     {% for value, label in categories %}
-      <a href="{% url 'listings:list' %}?category={{ value|urlencode }}" class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300 hover:bg-emerald-50">
-        <span class="block text-sm font-semibold text-slate-900">{{ label }}</span>
-        <span class="mt-1 block text-xs text-slate-500">{% trans "Explore" %} {{ label|lower }} {% trans "listings" %}</span>
+      <a href="{% url 'listings:list' %}?category={{ value|urlencode }}" data-reveal class="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-4 shadow-card transition hover:border-brand-200 hover:bg-brand-50/40">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-500 transition group-hover:bg-brand-100 group-hover:text-brand-700" aria-hidden="true">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        </span>
+        <span class="mt-3 block text-sm font-semibold text-slate-900 group-hover:text-brand-800">{{ label }}</span>
+        <span class="mt-0.5 flex items-center gap-1 text-2xs text-slate-500">{% trans "Explore" %} {{ label|lower }} {% trans "listings" %}
+          <svg aria-hidden="true" class="h-3 w-3 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
       </a>
     {% endfor %}
   </div>
@@ -188,16 +256,19 @@
 
 {% if popular_locations %}
 <!-- Popular locations -->
-<section class="mt-14">
-  <div class="mb-5">
-    <p class="text-sm font-semibold text-emerald-700">{% trans "Explore local markets" %}</p>
-    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "Popular locations" %}</h2>
+<section class="mt-16">
+  <div class="mb-6" data-reveal>
+    <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "Explore local markets" %}</p>
+    <h2 class="section-heading mt-2">{% trans "Popular locations" %}</h2>
   </div>
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {% for location in popular_locations %}
-      <a href="{% url 'listings:list' %}?city={{ location.city|urlencode }}" class="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:ring-emerald-300">
-        <span class="font-semibold text-slate-900">{{ location.city }}</span>
-        <span class="text-sm text-slate-500">{{ location.listing_count }} listing{{ location.listing_count|pluralize }}</span>
+      <a href="{% url 'listings:list' %}?city={{ location.city|urlencode }}" data-reveal class="group flex items-center justify-between rounded-xl border border-slate-200/90 bg-white p-4 shadow-card transition hover:border-brand-200">
+        <span class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700" aria-hidden="true"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-4.6-6-9.5a6 6 0 1 1 12 0C18 16.4 12 21 12 21Z"/><circle cx="12" cy="11" r="2"/></svg></span>
+          <span class="font-semibold text-slate-900 group-hover:text-brand-800">{{ location.city }}</span>
+        </span>
+        <span class="text-xs text-slate-500">{{ location.listing_count }} listing{{ location.listing_count|pluralize }}</span>
       </a>
     {% endfor %}
   </div>
@@ -205,31 +276,50 @@
 {% endif %}
 
 <!-- Trust band -->
-<section class="mt-14 overflow-hidden rounded-3xl bg-brand-950 px-5 py-9 text-white sm:px-8">
-  <div class="mx-auto max-w-5xl">
-    <p class="text-sm font-semibold text-gold-300">{% trans "A better property search" %}</p>
-    <h2 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Confidence at every step." %}</h2>
-    <div class="mt-6 grid gap-5 md:grid-cols-3">
-      <div><h3 class="font-semibold">{% trans "Clear listing details" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% blocktrans with site=SITE_NAME %}Owners publish listings directly; {{ site }} can still review reports and investigate issues.{% endblocktrans %}</p></div>
-      <div><h3 class="font-semibold">{% trans "Prices in AED" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% trans "Compare prices in United Arab Emirates Dirham, review location details, and check Dubai Land Department (DLD) / RERA information before you contact a publisher." %}</p></div>
-      <div><h3 class="font-semibold">{% trans "Direct, secure inquiries" %}</h3><p class="mt-1 text-sm leading-6 text-slate-300">{% trans "Message owners and track viewing requests from your account." %}</p></div>
+<section class="relative mt-16 overflow-hidden rounded-3xl bg-brand-950 px-5 py-10 text-white sm:px-9 sm:py-12">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-gold-500/15 blur-3xl"></div>
+    <div class="absolute inset-0 blueprint-grid opacity-50"></div>
+  </div>
+  <div class="relative mx-auto max-w-5xl">
+    <p class="eyebrow-light"><span class="h-px w-6 bg-gold-400" aria-hidden="true"></span>{% trans "A better property search" %}</p>
+    <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{% trans "Confidence at every step." %}</h2>
+    <div class="mt-7 grid gap-6 md:grid-cols-3">
+      <div class="border-t border-white/15 pt-4">
+        <h3 class="flex items-center gap-2 font-semibold"><span class="text-gold-300" aria-hidden="true">01</span>{% trans "Clear listing details" %}</h3>
+        <p class="mt-1.5 text-sm leading-6 text-brand-100/70">{% blocktrans with site=SITE_NAME %}Owners publish listings directly; {{ site }} can still review reports and investigate issues.{% endblocktrans %}</p>
+      </div>
+      <div class="border-t border-white/15 pt-4">
+        <h3 class="flex items-center gap-2 font-semibold"><span class="text-gold-300" aria-hidden="true">02</span>{% trans "Prices in AED" %}</h3>
+        <p class="mt-1.5 text-sm leading-6 text-brand-100/70">{% trans "Compare prices in United Arab Emirates Dirham, review location details, and check Dubai Land Department (DLD) / RERA information before you contact a publisher." %}</p>
+      </div>
+      <div class="border-t border-white/15 pt-4">
+        <h3 class="flex items-center gap-2 font-semibold"><span class="text-gold-300" aria-hidden="true">03</span>{% trans "Direct, secure inquiries" %}</h3>
+        <p class="mt-1.5 text-sm leading-6 text-brand-100/70">{% trans "Message owners and track viewing requests from your account." %}</p>
+      </div>
     </div>
   </div>
 </section>
 
 {% if approved_reviews %}
 <!-- Reviews -->
-<section class="mt-14">
-  <div class="mb-5">
-    <p class="text-sm font-semibold text-emerald-700">{% trans "Client experiences" %}</p>
-    <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{% trans "What people say" %}</h2>
+<section class="mt-16">
+  <div class="mb-6" data-reveal>
+    <p class="eyebrow"><span class="h-px w-6 bg-gold-500" aria-hidden="true"></span>{% trans "Client experiences" %}</p>
+    <h2 class="section-heading mt-2">{% trans "What people say" %}</h2>
   </div>
   <div class="grid gap-4 md:grid-cols-3">
     {% for review in approved_reviews %}
-      <article class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <p class="text-sm font-semibold text-gold-700" aria-label="{{ review.rating }} {% trans 'out of 5 stars' %}">★ {{ review.rating }} / 5 · {{ review.get_category_display }}</p>
-        <p class="mt-3 text-sm leading-6 text-slate-600">{{ review.body }}</p>
-        <p class="mt-4 text-xs font-medium text-slate-500">{{ review.user.get_short_name|default:review.user.username }}</p>
+      <article data-reveal class="card flex flex-col">
+        <p class="flex items-center gap-1 text-sm font-semibold text-gold-700" aria-label="{{ review.rating }} {% trans 'out of 5 stars' %}">
+          <span aria-hidden="true" class="tracking-[0.1em] text-gold-500">★★★★★</span>
+          <span class="text-slate-500">{{ review.rating }} / 5</span>
+        </p>
+        <p class="mt-3 flex-1 text-sm leading-6 text-slate-600">{{ review.body }}</p>
+        <div class="mt-5 flex items-center gap-2.5 border-t border-slate-100 pt-4">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-800" aria-hidden="true">{{ review.user.get_short_name|default:review.user.username|first|upper }}</span>
+          <span class="text-xs font-medium text-slate-500">{{ review.user.get_short_name|default:review.user.username }} · {{ review.get_category_display }}</span>
+        </div>
       </article>
     {% endfor %}
   </div>
@@ -237,13 +327,13 @@
 {% endif %}
 
 <!-- List a property CTA -->
-<section class="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-emerald-50 p-6 sm:flex-row sm:items-center sm:p-8">
-  <div>
-    <p class="text-sm font-semibold text-emerald-800">{% trans "Have a place to share?" %}</p>
-    <h2 class="mt-1 text-xl font-bold text-slate-900">{% trans "Reach people looking for their next home." %}</h2>
-    <p class="mt-1 text-sm text-slate-600">{% trans "Sign in to your owner account to add a property, or contact us to request access." %}</p>
+<section class="mt-14 flex flex-col items-start justify-between gap-5 overflow-hidden rounded-3xl border border-gold-200/70 bg-gradient-to-br from-gold-50 via-white to-brand-50 p-6 sm:flex-row sm:items-center sm:p-9">
+  <div data-reveal>
+    <p class="eyebrow">{% trans "Have a place to share?" %}</p>
+    <h2 class="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{% trans "Reach people looking for their next home." %}</h2>
+    <p class="mt-1.5 max-w-xl text-sm leading-6 text-slate-600">{% trans "Sign in to your owner account to add a property, or contact us to request access." %}</p>
   </div>
-  <a href="/accounts/login/" class="shrink-0 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">{% trans "List a property" %}</a>
+  <a href="/owner/accounts/login/" class="btn btn-primary btn-lg shrink-0">{% trans "List a property" %}</a>
 </section>
 {% endblock %}
 

@@ -1,10 +1,44 @@
-{% load formatting %}
-<a href="{{ l.get_absolute_url }}" class="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm ring-1 ring-slate-100 transition hover:ring-emerald-300">
-  {% if l.cover %}<img src="{{ l.cover.image.url }}" alt="" loading="lazy" class="h-20 w-28 shrink-0 rounded-md bg-slate-200 object-cover">
-  {% else %}<div class="h-20 w-28 shrink-0 rounded-md bg-gradient-to-br from-brand-50 to-slate-100"></div>{% endif %}
-  <div class="min-w-0">
-    <p class="truncate font-semibold text-slate-900">{{ l.title }}</p>
-    <p class="text-sm text-slate-500">{{ l.get_category_display }} · {{ l.get_listing_type_display }} · {{ l.city }}, {{ l.country_name }}</p>
-    <p class="mt-1 font-bold text-emerald-700">{{ l.price|money:l.currency }}</p>
+{% load formatting i18n %}
+<a href="{{ l.get_absolute_url }}" data-reveal class="group card-hover flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+  <div class="media-zoom relative aspect-[4/3] w-full bg-gradient-to-br from-brand-50 to-slate-100">
+    {% if l.cover %}
+      <img src="{{ l.cover.image.url }}" alt="{{ l.cover.display_alt|default:l.title }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
+    {% else %}
+      <span class="flex h-full items-center justify-center text-slate-400">
+        <svg aria-hidden="true" class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        <span class="sr-only">{% trans "Property photo" %}</span>
+      </span>
+    {% endif %}
+    <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
+      <span class="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-2xs font-semibold text-slate-700 shadow-sm backdrop-blur">
+        <span class="h-1.5 w-1.5 rounded-full {% if l.listing_type == 'RENT' %}bg-teal-500{% else %}bg-brand-600{% endif %}" aria-hidden="true"></span>
+        {% if l.listing_type == 'RENT' %}{% trans "For rent" %}{% else %}{% trans "For sale" %}{% endif %}
+      </span>
+      {% if l.featured %}
+        <span class="inline-flex items-center gap-1 rounded-full bg-gold-400/95 px-2.5 py-1 text-2xs font-bold uppercase tracking-wide text-brand-950 shadow-sm">
+          <svg aria-hidden="true" class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8-6.1-3.4-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8L12 2Z"/></svg>
+          {% trans "Featured" %}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-3">
+      <p class="line-clamp-2 font-semibold leading-snug text-slate-900 transition-colors group-hover:text-brand-800">{{ l.title }}</p>
+      <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-400 transition group-hover:border-brand-200 group-hover:bg-brand-50 group-hover:text-brand-700" aria-hidden="true">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg>
+      </span>
+    </div>
+    <p class="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
+      <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-4.6-6-9.5a6 6 0 1 1 12 0C18 16.4 12 21 12 21Z"/><circle cx="12" cy="11" r="2"/></svg>
+      <span class="truncate">{{ l.city }}{% if l.country_name %}, {{ l.country_name }}{% endif %}</span>
+    </p>
+    <div class="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-3.5">
+      <p class="text-lg font-bold tracking-tight text-slate-900">
+        {{ l.price|money:l.currency }}{% if l.rent_period %}<span class="text-xs font-medium text-slate-500"> / {{ l.rent_period|lower }}</span>{% endif %}
+      </p>
+      <p class="shrink-0 text-2xs font-medium uppercase tracking-wide text-slate-400">{{ l.get_category_display }}</p>
+    </div>
   </div>
 </a>

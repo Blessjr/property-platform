@@ -1,2 +1,17 @@
 {% extends "layouts/public.html" %}
-{% block content %}<div class="py-16 text-center"><h1 class="text-4xl font-bold">403</h1><p class="mt-2 text-slate-600">You don't have permission to view this page.</p><a class="mt-4 inline-block text-emerald-700 underline" href="/">Back to home</a></div>{% endblock %}
+{% block title %}403 · Access denied{% endblock %}
+{% block content %}
+<section class="relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white px-6 py-16 text-center shadow-card sm:px-12">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_50%_100%_at_50%_0%,rgba(193,148,63,0.12),transparent)]" aria-hidden="true"></div>
+  <span class="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-50 text-gold-700" aria-hidden="true">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="10" width="16" height="11" rx="2"/><path stroke-linecap="round" d="M8 10V7a4 4 0 1 1 8 0v3"/><path stroke-linecap="round" d="M12 15v2"/></svg>
+  </span>
+  <p class="relative mt-6 text-2xs font-semibold uppercase tracking-[0.2em] text-gold-700">Error 403</p>
+  <h1 class="relative mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">You don’t have access to this page.</h1>
+  <p class="relative mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">This area belongs to a different workspace. Sign in with the right account, or head back to the public site.</p>
+  <div class="relative mt-8 flex flex-wrap justify-center gap-3">
+    <a href="/client/accounts/login/" class="btn btn-primary">Sign in</a>
+    <a href="/" class="btn btn-secondary">Back to home</a>
+  </div>
+</section>
+{% endblock %}

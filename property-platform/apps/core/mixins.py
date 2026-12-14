@@ -1,8 +1,9 @@
 from django import forms
 
 INPUT_CLASSES = (
-    "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm "
-    "min-h-[44px] focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+    "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 "
+    "placeholder:text-slate-400 min-h-[44px] shadow-[inset_0_1px_2px_rgb(11_21_38_/_0.04)] "
+    "transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-500/15"
 )
 
 
@@ -14,7 +15,7 @@ class TailwindFormMixin:
         for field in self.fields.values():
             widget = field.widget
             if isinstance(widget, forms.CheckboxInput):
-                widget.attrs["class"] = "h-4 w-4 rounded border-slate-300 text-emerald-600"
+                widget.attrs["class"] = "h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500/30"
             elif isinstance(widget, forms.FileInput):
                 widget.attrs["class"] = "block w-full text-sm text-slate-600"
             else:

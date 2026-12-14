@@ -1,13 +1,32 @@
+{% load i18n %}
 {% if messages %}
-<div class="mx-auto mt-4 max-w-7xl space-y-2 px-4" role="region" aria-label="Notifications" aria-live="polite">
+<div class="pointer-events-none fixed inset-x-4 top-20 z-50 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-6 sm:w-full sm:max-w-sm sm:items-end" role="region" aria-label="{% trans 'Notifications' %}" aria-live="polite">
   {% for m in messages %}
-    <div class="flex items-start gap-2 rounded-xl border px-4 py-3 text-sm shadow-sm
-      {% if m.tags == 'error' %}border-red-200 bg-red-50 text-red-800
-      {% elif m.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-900
-      {% elif m.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-900
-      {% else %}border-slate-200 bg-white text-slate-700{% endif %}">
-      <span aria-hidden="true">{% if m.tags == 'error' %}⚠{% elif m.tags == 'warning' %}!{% elif m.tags == 'success' %}✓{% else %}ℹ{% endif %}</span>
-      <span>{{ m }}</span>
+    <div data-toast {% if m.tags == 'error' or m.tags == 'warning' %}data-toast-persistent="true"{% endif %}
+         class="toast w-full
+      {% if m.tags == 'error' %}toast--error
+      {% elif m.tags == 'warning' %}toast--warning
+      {% elif m.tags == 'success' %}toast--success
+      {% else %}toast--info{% endif %}">
+      <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full
+        {% if m.tags == 'error' %}bg-red-100 text-red-700
+        {% elif m.tags == 'warning' %}bg-amber-100 text-amber-800
+        {% elif m.tags == 'success' %}bg-emerald-100 text-emerald-700
+        {% else %}bg-brand-50 text-brand-700{% endif %}" aria-hidden="true">
+        {% if m.tags == 'error' %}
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+        {% elif m.tags == 'warning' %}
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        {% elif m.tags == 'success' %}
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
+        {% else %}
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5M12 8h.01"/></svg>
+        {% endif %}
+      </span>
+      <p class="flex-1 pt-0.5 leading-5">{{ m }}</p>
+      <button type="button" data-toast-close class="mt-0.5 rounded-md p-1 opacity-60 transition hover:bg-black/5 hover:opacity-100" aria-label="{% trans 'Dismiss' %}">
+        <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
     </div>
   {% endfor %}
 </div>

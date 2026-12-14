@@ -1,4 +1,9 @@
-{% for e in form.non_field_errors %}<p class="rounded bg-red-100 px-3 py-2 text-sm text-red-800">{{ e }}</p>{% endfor %}
+{% for e in form.non_field_errors %}
+  <div class="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800" role="alert">
+    <svg aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v5M12 17h.01"/></svg>
+    <span>{{ e }}</span>
+  </div>
+{% endfor %}
 {% for field in form %}
-  {% if field.is_hidden %}{{ field }}{% else %}{% include "components/form_field.html" with wrapper_class="mb-3" %}{% endif %}
+  {% if field.is_hidden %}{{ field }}{% else %}{% include "components/form_field.html" with wrapper_class="mb-4 last:mb-0" %}{% endif %}
 {% endfor %}

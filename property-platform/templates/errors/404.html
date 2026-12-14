@@ -1,2 +1,17 @@
 {% extends "layouts/public.html" %}
-{% block content %}<div class="py-16 text-center"><h1 class="text-4xl font-bold">404</h1><p class="mt-2 text-slate-600">We couldn't find that page.</p><a class="mt-4 inline-block text-emerald-700 underline" href="/">Back to home</a></div>{% endblock %}
+{% block title %}404 · Page not found{% endblock %}
+{% block content %}
+<section class="relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white px-6 py-16 text-center shadow-card sm:px-12">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_50%_100%_at_50%_0%,rgba(29,78,216,0.08),transparent)]" aria-hidden="true"></div>
+  <span class="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700" aria-hidden="true">
+    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/><path stroke-linecap="round" d="M8.5 11h.01M13.5 11h.01"/></svg>
+  </span>
+  <p class="relative mt-6 text-2xs font-semibold uppercase tracking-[0.2em] text-gold-700">Error 404</p>
+  <h1 class="relative mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">We couldn't find that page.</h1>
+  <p class="relative mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">The link may be outdated, or the listing may have been removed. Try browsing the latest properties instead.</p>
+  <div class="relative mt-8 flex flex-wrap justify-center gap-3">
+    <a href="{% url 'listings:list' %}" class="btn btn-primary">Browse properties</a>
+    <a href="/" class="btn btn-secondary">Back to home</a>
+  </div>
+</section>
+{% endblock %}

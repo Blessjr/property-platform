@@ -1,2 +1,88 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Server error</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:4rem"><h1>500</h1><p>Something went wrong on our side. Please try again later.</p><a href="/">Back to home</a></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Something went wrong</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #16233c;
+      background:
+        radial-gradient(ellipse 60rem 34rem at 8% -6%, rgba(29, 78, 216, 0.07), transparent 70%),
+        radial-gradient(ellipse 44rem 28rem at 98% 2%, rgba(193, 148, 63, 0.08), transparent 72%),
+        #f6f8fc;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      text-align: center;
+      padding: 56px 28px;
+      border: 1px solid #e4e9f1;
+      border-radius: 32px;
+      background: #fff;
+      box-shadow: 0 24px 60px -28px rgba(11, 21, 38, 0.34);
+    }
+    .mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #eef4ff;
+      color: #1d4ed8;
+    }
+    .eyebrow {
+      margin: 24px 0 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #8a632c;
+    }
+    h1 { margin: 0; font-size: 30px; line-height: 1.2; letter-spacing: -0.022em; }
+    p { margin: 12px auto 0; max-width: 380px; color: #4f6080; font-size: 14px; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+    .btn-primary { color: #fff; background: linear-gradient(180deg, #2563eb, #1d4ed8); box-shadow: 0 10px 24px -14px rgba(29, 78, 216, 0.7); }
+    .btn-primary:hover { background: linear-gradient(180deg, #1d4ed8, #1e40af); }
+    .btn-secondary { color: #3f4d68; background: #fff; border: 1px solid #e4e9f1; }
+    .btn-secondary:hover { border-color: #bfd3ff; color: #1e40af; }
+    @media (prefers-color-scheme: dark) { body { background: #0b1526; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    </span>
+    <p class="eyebrow">Error 500</p>
+    <h1>Something went wrong on our side.</h1>
+    <p>We’ve logged the issue. Please refresh in a moment or return to the homepage while we put things right.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/">Back to home</a>
+      <a class="btn btn-secondary" href="javascript:location.reload()">Try again</a>
+    </div>
+  </main>
+</body>
+</html>

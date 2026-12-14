@@ -1,0 +1,828 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1526">
+  <meta name="color-scheme" content="light">
+  <title>PropertyHub</title>
+  <meta name="description" content="PropertyHub — professional property search across Dubai and the United Arab Emirates. Buy, rent and list homes, apartments, villas and commercial property in AED.">
+  <meta property="og:title" content="PropertyHub">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PropertyHub">
+  <meta property="og:locale" content="en">
+  <meta name="robots" content="index, follow">
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/static/css/output.css?v=7">
+  <style>
+    /* Reserve space and prevent an icon flash before CSS loads */
+    [hidden] { display: none !important; }
+  </style>
+  
+</head>
+<body id="top" class="min-h-screen bg-canvas text-slate-800 antialiased">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  
+  
+<header data-site-header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl supports-[backdrop-filter]:bg-white/70">
+  <div class="hidden bg-brand-950 text-white lg:block">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-1.5 text-2xs lg:px-8">
+      <p class="flex items-center gap-2 font-medium tracking-wide text-brand-100/80">
+        <span aria-hidden="true">🇦🇪</span>
+        <span>Dubai · United Arab Emirates</span>
+        <span class="text-white/25" aria-hidden="true">|</span>
+        <span>Prices in AED</span>
+      </p>
+      <div class="flex items-center gap-1">
+        <a href="/owner/accounts/login/" class="rounded-md px-2 py-1 font-medium text-brand-100/85 transition hover:bg-white/10 hover:text-white">Owner sign in</a>
+        <a href="/admin/accounts/login/" class="rounded-md px-2 py-1 font-medium text-brand-100/85 transition hover:bg-white/10 hover:text-white">Website Admin sign in</a>
+        <span class="mx-1 h-3 w-px bg-white/20" aria-hidden="true"></span>
+        
+
+
+<form method="post" action="/i18n/setlang/" class="inline-flex items-center gap-1 no-print" aria-label="Choose language">
+  <input type="hidden" name="csrfmiddlewaretoken" value="VouWf1Z2FOjOFpMyrhtTyeY1DbRg4cPzhPi1VgbVtrKuvNbEgcQ4SODGLUw8N4Hv">
+  <input type="hidden" name="next" value="/dashboard/admin/">
+  <label for="lang-switch" class="sr-only">Language</label>
+  <select id="lang-switch" name="language" onchange="this.form.submit()"
+          class="rounded-lg border-slate-300 bg-white text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+    
+      <option value="en" selected lang="en">English</option>
+    
+      <option value="ar"  lang="ar">العربية</option>
+    
+      <option value="fr"  lang="fr">Français</option>
+    
+  </select>
+</form>
+
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Main navigation" class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <a href="/" class="group flex shrink-0 items-center gap-2.5 font-bold tracking-tight text-brand-950" aria-label="PropertyHub home">
+      
+        <span class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-800 to-brand-950 text-sm font-bold text-white shadow-sm ring-1 ring-inset ring-white/15" aria-hidden="true">
+          P
+          <span class="absolute -bottom-0.5 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-gold-400"></span>
+        </span>
+      
+      <span class="text-lg leading-none sm:text-xl">
+        PropertyHub
+        <span class="mt-1 block text-2xs font-semibold uppercase tracking-[0.2em] text-gold-700">Dubai · UAE</span>
+      </span>
+    </a>
+
+    <div class="hidden items-center gap-0.5 md:flex">
+      <a href="/browse/#explore" class="nav-link">Browse</a>
+      <a href="/browse/?category=HOUSE" class="nav-link">Properties</a>
+      <a href="/browse/?category=CAR" class="nav-link">Cars</a>
+      <a href="/browse/?category=LAND" class="nav-link">Land</a>
+      <a href="/browse/?category=CAR_SPARE_PARTS" class="nav-link hidden xl:inline-flex">Spare Parts</a>
+      <a href="/browse/#explore" class="nav-link hidden xl:inline-flex">Map Search</a>
+      <a href="/about/" class="nav-link hidden 2xl:inline-flex">About us</a>
+      <a href="/contact/" class="nav-link hidden 2xl:inline-flex">Contact us</a>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      
+        <a href="/messages/" class="icon-btn relative hidden sm:inline-flex" aria-label="Messages">
+          <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.9 8.9 0 0 1-3.2-.6L4 21l1.7-4.4A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+          
+        </a>
+        <a href="/notifications/" class="icon-btn relative hidden sm:inline-flex" aria-label="Notifications">
+          <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path stroke-linecap="round" d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+          
+        </a>
+
+        
+          <a href="/dashboard/listings/new/" class="btn btn-secondary btn-sm hidden lg:inline-flex">Sell or Advertise</a>
+        
+
+        <details class="relative" data-user-menu>
+          <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-slate-200 bg-white py-1 pl-1 pr-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-800 [&::-webkit-details-marker]:hidden">
+            
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-700 to-brand-900 text-xs font-bold text-white" aria-hidden="true">A</span>
+            
+            <span class="hidden max-w-[9rem] truncate sm:inline">admin</span>
+            <svg aria-hidden="true" class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="absolute end-0 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lift">
+            <p class="px-3 pb-2 pt-1.5 text-2xs font-semibold uppercase tracking-wider text-slate-400">Superadmin</p>
+            
+              <a href="/django-admin/" class="flex rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">Superadmin</a>
+            
+            <a href="/accounts/profile/" class="flex rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">My profile</a>
+            <a href="/messages/" class="flex rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800 sm:hidden">Messages</a>
+            <a href="/notifications/" class="flex rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800 sm:hidden">Notifications</a>
+            <div class="my-1 border-t border-slate-100"></div>
+            <form method="post" action="/accounts/logout/">
+              <input type="hidden" name="csrfmiddlewaretoken" value="VouWf1Z2FOjOFpMyrhtTyeY1DbRg4cPzhPi1VgbVtrKuvNbEgcQ4SODGLUw8N4Hv">
+              <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-700">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg>
+                Log out
+              </button>
+            </form>
+          </div>
+        </details>
+      
+
+      <button id="nav-toggle" type="button"
+              class="icon-btn inline-flex border-slate-200 md:hidden"
+              aria-label="Toggle navigation" aria-controls="nav-menu" aria-expanded="false">
+        <svg data-icon-open aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg data-icon-close aria-hidden="true" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <div id="nav-menu" class="hidden max-h-[calc(100dvh-4.5rem)] w-full flex-col gap-1 overflow-y-auto border-t border-slate-200 bg-white px-4 pb-5 pt-3 text-sm shadow-soft md:hidden">
+    <p class="px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-[0.16em] text-slate-400">Explore</p>
+    <a href="/browse/#explore" class="nav-link">Browse properties</a>
+    <a href="/browse/?category=HOUSE" class="nav-link">Properties</a>
+    <a href="/browse/?category=CAR" class="nav-link">Cars</a>
+    <a href="/browse/?category=LAND" class="nav-link">Land</a>
+    <a href="/browse/?category=CAR_SPARE_PARTS" class="nav-link">Spare Parts</a>
+    <a href="/browse/#explore" class="nav-link">Map Search</a>
+    <a href="/about/" class="nav-link">About us</a>
+    <a href="/contact/" class="nav-link">Contact us</a>
+
+    <div class="my-2 border-t border-slate-100"></div>
+    
+      <p class="px-3 pb-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-slate-400">Account</p>
+      <a href="/dashboard/" class="nav-link">Dashboard</a>
+      <a href="/accounts/profile/" class="nav-link">My profile</a>
+      <a href="/messages/" class="nav-link">Messages
+</a>
+      <a href="/notifications/" class="nav-link">Notifications
+</a>
+      <form method="post" action="/accounts/logout/" class="mt-1 px-1"><input type="hidden" name="csrfmiddlewaretoken" value="VouWf1Z2FOjOFpMyrhtTyeY1DbRg4cPzhPi1VgbVtrKuvNbEgcQ4SODGLUw8N4Hv">
+        <button class="btn btn-secondary w-full">Log out</button>
+      </form>
+    
+
+    <div class="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+      <span class="text-2xs font-semibold uppercase tracking-wider text-slate-400">Language</span>
+      
+
+
+<form method="post" action="/i18n/setlang/" class="inline-flex items-center gap-1 no-print" aria-label="Choose language">
+  <input type="hidden" name="csrfmiddlewaretoken" value="VouWf1Z2FOjOFpMyrhtTyeY1DbRg4cPzhPi1VgbVtrKuvNbEgcQ4SODGLUw8N4Hv">
+  <input type="hidden" name="next" value="/dashboard/admin/">
+  <label for="lang-switch" class="sr-only">Language</label>
+  <select id="lang-switch" name="language" onchange="this.form.submit()"
+          class="rounded-lg border-slate-300 bg-white text-sm text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500">
+    
+      <option value="en" selected lang="en">English</option>
+    
+      <option value="ar"  lang="ar">العربية</option>
+    
+      <option value="fr"  lang="fr">Français</option>
+    
+  </select>
+</form>
+
+    </div>
+  </div>
+</header>
+
+  
+
+
+  
+    <div class="dashboard-shell dashboard-shell--superadmin mx-auto flex w-full max-w-[92rem] flex-col gap-6 px-4 pb-16 pt-6 lg:flex-row lg:items-start lg:gap-8 lg:px-8">
+      <aside class="lg:sticky lg:top-24 lg:w-64 lg:shrink-0">
+        <details data-dash-nav open class="group rounded-2xl border border-slate-200/90 bg-white shadow-card">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden lg:hidden">
+            <span class="flex items-center gap-2">
+              <svg aria-hidden="true" class="h-4 w-4 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+              Workspace menu
+            </span>
+            <svg aria-hidden="true" class="h-4 w-4 text-slate-400 transition group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          </summary>
+
+          <nav aria-label="Dashboard navigation" class="p-2.5 text-sm lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:scrollbar-slim">
+            <div class="dashboard-role-panel relative mb-3 overflow-hidden rounded-xl px-4 py-4 text-white">
+              <span class="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full bg-white/10 blur-xl" aria-hidden="true"></span>
+              <p class="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-white/70">
+                <span class="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true"></span>
+                Superadmin workspace
+              </p>
+              <p class="mt-1.5 truncate font-semibold">admin</p>
+            </div>
+
+            <p class="px-3 pb-1.5 pt-1 text-2xs font-semibold uppercase tracking-[0.16em] text-slate-400">My account</p>
+            <a aria-current="page" class="dashboard-nav-link" href="/dashboard/">Dashboard</a>
+            <a class="dashboard-nav-link" href="/browse/">Browse properties</a>
+            <a  class="dashboard-nav-link" href="/messages/">Messages
+</a>
+            <a  class="dashboard-nav-link" href="/notifications/">Notifications
+</a>
+            <a  class="dashboard-nav-link" href="/accounts/profile/">My profile</a>
+
+            
+              <div class="mx-2 my-2.5 border-t border-slate-100"></div>
+              <p class="px-3 pb-1.5 text-2xs font-semibold uppercase tracking-[0.16em] text-slate-400">Platform control</p>
+              <a  class="dashboard-nav-link" href="/dashboard/listings/">Property management</a>
+              <a  class="dashboard-nav-link" href="/dashboard/listings/new/">Create listing</a>
+              <a  class="dashboard-nav-link" href="/dashboard/users/">Client & owner accounts</a>
+              <a  class="dashboard-nav-link" href="/dashboard/audit/">Security & audit logs</a>
+              <a  class="dashboard-nav-link" href="/reviews/manage/">Reviews</a>
+              <a  class="dashboard-nav-link" href="/dashboard/admin/financial/">Financial overview</a>
+              <a  class="dashboard-nav-link" href="/dashboard/moderation/">Listing review</a>
+              <a  class="dashboard-nav-link" href="/dashboard/admin/inquiries/">Inquiry management</a>
+              <a  class="dashboard-nav-link" href="/dashboard/admin/crm/">CRM leads</a>
+              <a  class="dashboard-nav-link" href="/inquiries/mine/">My sent inquiries</a>
+              <a  class="dashboard-nav-link" href="/dashboard/admin/support/">Support</a>
+              <a  class="dashboard-nav-link" href="/visits/incoming/">Viewing requests</a>
+              <a  class="dashboard-nav-link" href="/applications/received/">Applications received</a>
+              <a  class="dashboard-nav-link" href="/dashboard/settings/website/">Website settings</a>
+              <a class="dashboard-nav-link" href="/django-admin/">Django administration</a>
+            
+          </nav>
+        </details>
+      </aside>
+
+      <main id="main-content" class="min-w-0 flex-1">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5">
+          <div class="min-w-0">
+            <p class="mb-1 flex items-center gap-2 text-2xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <span class="h-1 w-1 rounded-full bg-gold-500" aria-hidden="true"></span>
+              PropertyHub · Superadmin
+            </p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Operations overview</h1>
+          </div>
+          <a href="/browse/" class="btn btn-secondary btn-sm">
+            <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M19 5l-7 7M11 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+            View public site
+          </a>
+        </div>
+        
+
+<!-- ============================ System header ============================ -->
+<section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700 p-5 text-white shadow-lift sm:p-6">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">
+        <span class="relative inline-flex h-2 w-2" aria-hidden="true"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-300 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-gold-300"></span></span>
+        Website operations · Monitoring
+      </p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Operations overview</h2>
+      <p class="mt-1 max-w-2xl text-sm leading-6 text-emerald-100">Real-time platform health, accounts, listings, inquiries, moderation, reviews, financial totals and audited administrative activity. Superadmin-only system controls remain in Django administration.</p>
+      <p class="mt-2 text-xs text-emerald-200">
+        System time: Mon 14 Dec 2026, 16:03 (Asia/Dubai) ·
+        Last audited activity: Mon 14 Dec 2026, 16:03 · admin
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2 no-print">
+      <a href="/dashboard/listings/new/" class="inline-flex items-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-gold-50">+ Create listing</a>
+      <a href="/dashboard/audit/" class="inline-flex items-center rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Audit log</a>
+      <a href="/django-admin/" class="inline-flex items-center rounded-xl border border-gold-300/50 bg-gold-500/20 px-4 py-2.5 text-sm font-semibold text-gold-100 hover:bg-gold-500/30">Django administration</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ KPI grid ============================ -->
+<section aria-label="Platform statistics" class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+  
+  <a href="/dashboard/users/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Registered users</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">4</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/users/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Clients</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/users/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Owners</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/listings/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Listings</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">10</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/listings/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Published</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">9</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/moderation/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Awaiting review</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/admin/inquiries/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Inquiries</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/admin/support/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Open support</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </a>
+  
+  <div>
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Viewings</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">2</p>
+      
+    </div>
+  </div>
+  
+  <div>
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Applications</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">1</p>
+      
+    </div>
+  </div>
+  
+  <a href="/reviews/manage/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pending reviews</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">0</p>
+      
+    </div>
+  </a>
+  
+  <a href="/dashboard/admin/financial/" class="group block">
+    <div class="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition group-hover:border-emerald-300 group-hover:shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Transactions</p>
+        <span class="mt-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-hidden="true"></span>
+      </div>
+      <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">0</p>
+      
+    </div>
+  </a>
+  
+</section>
+
+<!-- ============================ Period summary ============================ -->
+<section class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <h2 class="text-sm font-semibold text-slate-900">Last 30 days</h2>
+  <div class="mt-3 grid grid-cols-3 gap-3 text-center">
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">4</p><p class="text-xs text-slate-500">new users</p></div>
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">10</p><p class="text-xs text-slate-500">new listings</p></div>
+    <div class="rounded-lg bg-brand-50 p-3"><p class="text-2xl font-bold text-brand-800">1</p><p class="text-xs text-slate-500">new inquiries</p></div>
+  </div>
+</section>
+
+<!-- ============================ Charts (CSS bar charts) ============================ -->
+<section class="mb-6 grid gap-4 lg:grid-cols-3">
+  
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">New users <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="New users bar chart">
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="01 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="02 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="03 Dec: 4">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 100%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="04 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="05 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="06 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="07 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="08 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="09 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="10 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="11 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="12 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="13 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="14 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>01 Dec</span><span>14 Dec</span></div>
+  </article>
+  
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">New listings <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="New listings bar chart">
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="01 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="02 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="03 Dec: 10">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 100%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="04 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="05 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="06 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="07 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="08 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="09 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="10 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="11 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="12 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="13 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="14 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>01 Dec</span><span>14 Dec</span></div>
+  </article>
+  
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">New inquiries <span class="text-xs font-normal text-slate-400">(last 14 days)</span></h2>
+    <div class="mt-4 flex h-32 items-end gap-1" role="img" aria-label="New inquiries bar chart">
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="01 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="02 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="03 Dec: 1">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 100%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="04 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="05 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="06 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="07 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="08 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="09 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="10 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="11 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="12 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="13 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+      <div class="group flex flex-1 flex-col items-center justify-end" title="14 Dec: 0">
+        <div class="w-full rounded-t bg-brand-400 transition group-hover:bg-gold-500" style="height: 0%; min-height: 2px;"></div>
+      </div>
+      
+    </div>
+    <div class="mt-2 flex justify-between text-[10px] text-slate-400"><span>01 Dec</span><span>14 Dec</span></div>
+  </article>
+  
+</section>
+
+<div class="mb-6 grid gap-4 lg:grid-cols-3">
+  <!-- Listing status breakdown -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">Listings by status</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+
+      <div class="flex justify-between"><dt class="text-slate-500">Published</dt><dd class="font-semibold text-emerald-700">9</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Awaiting review</dt><dd class="font-semibold text-amber-600">1</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Draft</dt><dd class="font-semibold text-slate-700">0</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Rejected</dt><dd class="font-semibold text-red-600">0</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Sold / rented</dt><dd class="font-semibold text-slate-700">0</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Archived</dt><dd class="font-semibold text-slate-700">0</dd></div>
+    </dl>
+  </article>
+
+  <!-- Category breakdown -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">Listings by type</h2>
+    <ul class="mt-3 space-y-2 text-sm">
+      
+      <li class="flex justify-between"><span class="text-slate-600">APARTMENT</span><span class="font-semibold text-slate-900">4</span></li>
+      
+      <li class="flex justify-between"><span class="text-slate-600">HOUSE</span><span class="font-semibold text-slate-900">3</span></li>
+      
+      <li class="flex justify-between"><span class="text-slate-600">LAND</span><span class="font-semibold text-slate-900">2</span></li>
+      
+      <li class="flex justify-between"><span class="text-slate-600">COMMERCIAL</span><span class="font-semibold text-slate-900">1</span></li>
+      
+    </ul>
+  </article>
+
+  <!-- System health -->
+  <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="text-sm font-semibold text-slate-900">System health</h2>
+    <dl class="mt-3 space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-slate-500">Active users</dt><dd class="font-semibold">4</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Suspended</dt><dd class="font-semibold">0</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Superadmins</dt><dd class="font-semibold">1</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Website admins</dt><dd class="font-semibold">1</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Featured listings</dt><dd class="font-semibold">1</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">With map pin</dt><dd class="font-semibold">9</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">With photos</dt><dd class="font-semibold">9</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">New support</dt><dd class="font-semibold">1</dd></div>
+      <div class="flex justify-between"><dt class="text-slate-500">Audit events</dt><dd class="font-semibold">11</dd></div>
+    </dl>
+  </article>
+</div>
+
+<!-- Financial totals grouped by currency (never converted) -->
+
+
+<!-- ============================ Quick actions ============================ -->
+<section class="mb-6">
+  <h2 class="mb-3 text-sm font-semibold text-slate-900">Quick actions</h2>
+  <div class="flex flex-wrap gap-2">
+    
+    <a href="/dashboard/listings/new/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Create listing</a>
+    
+    <a href="/dashboard/listings/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Manage listings</a>
+    
+    <a href="/dashboard/moderation/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Moderation queue</a>
+    
+    <a href="/dashboard/admin/inquiries/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Inquiries</a>
+    
+    <a href="/dashboard/admin/support/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Support</a>
+    
+    <a href="/dashboard/users/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Users</a>
+    
+    <a href="/reviews/manage/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Reviews</a>
+    
+    <a href="/dashboard/admin/financial/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Financial</a>
+    
+    <a href="/dashboard/settings/website/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Website settings</a>
+    
+    <a href="/dashboard/audit/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Audit log</a>
+    
+    <a href="/dashboard/users/" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800">Client &amp; owner accounts</a>
+  </div>
+</section>
+
+<!-- ============================ Streams ============================ -->
+<div class="grid gap-4 xl:grid-cols-2">
+  <!-- Recent inquiries -->
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-900">Recent inquiries</h2>
+      <a href="/dashboard/admin/inquiries/" class="text-xs font-semibold text-emerald-700 hover:underline">Manage</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">client · 2-bedroom apartment, Dubai Marina</p>
+          <p class="truncate text-xs text-slate-500">client@example.com</p>
+          <p class="text-[11px] text-slate-400">03 Dec 2026, 16:16</p>
+        </div>
+      
+    </div>
+  </section>
+
+  <!-- Administrative activity / audit -->
+  <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-900">Administrative activity</h2>
+      <a href="/dashboard/audit/" class="text-xs font-semibold text-emerald-700 hover:underline">View audit log</a>
+    </div>
+    <div class="divide-y divide-slate-100">
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">admin · Change</p>
+          <p class="truncate text-xs text-slate-600">admin</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 16:03</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">owner · Change</p>
+          <p class="truncate text-xs text-slate-600">owner</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 16:03</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">client · Change</p>
+          <p class="truncate text-xs text-slate-600">client</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:40</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">admin · Change</p>
+          <p class="truncate text-xs text-slate-600">admin</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:40</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">owner · Change</p>
+          <p class="truncate text-xs text-slate-600">owner</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:40</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">client · Change</p>
+          <p class="truncate text-xs text-slate-600">client</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:33</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">admin · Change</p>
+          <p class="truncate text-xs text-slate-600">admin</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:33</p>
+        </div>
+      
+        <div class="py-2.5 first:pt-0 last:pb-0">
+          <p class="truncate font-medium text-slate-900">owner · Change</p>
+          <p class="truncate text-xs text-slate-600">owner</p>
+          <p class="text-[11px] text-slate-400">14 Dec 2026, 15:33</p>
+        </div>
+      
+    </div>
+  </section>
+</div>
+
+<!-- Pending moderation -->
+
+<section class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 shadow-sm sm:p-5">
+  <div class="mb-3 flex items-center justify-between">
+    <h2 class="text-sm font-semibold text-amber-900">Awaiting review</h2>
+    <a href="/dashboard/moderation/" class="text-xs font-semibold text-amber-800 hover:underline">Open moderation queue</a>
+  </div>
+  <ul class="space-y-1 text-sm">
+    <li class="flex justify-between gap-2"><span class="truncate text-amber-900">Duplex awaiting approval</span><span class="shrink-0 text-xs text-amber-700">Dubai · 4,500,000 AED</span></li>
+  </ul>
+</section>
+
+
+<!-- Open support -->
+
+<section class="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  <div class="mb-3 flex items-center justify-between"><h2 class="text-sm font-semibold text-slate-900">Open support</h2><a href="/dashboard/admin/support/" class="text-xs font-semibold text-emerald-700 hover:underline">Manage</a></div>
+  <ul class="space-y-1 text-sm"><li class="truncate text-slate-700">Demo support request — client@example.com</li></ul>
+</section>
+
+
+
+      </main>
+    </div>
+  
+
+  <script src="/static/js/main.js?v=6" defer></script>
+  <script src="/static/js/modules/motion.js?v=2" defer></script>
+  
+</body>
+</html>
